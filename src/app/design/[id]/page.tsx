@@ -39,7 +39,7 @@ export default function DesignDetailPage() {
   return (
     <section className="cabinet on-wood" aria-labelledby="design-title" style={{ borderLeft: 0, borderRight: 0 }}>
       <div className="page" style={{ padding: 0 }}>
-        <div style={{ marginBottom: 32 }}>
+        <div className="back-row">
           <Link href="/" className="back-link">
             <ArrowLeft size={18} aria-hidden="true" />
             Kembali ke papan kunci
@@ -56,12 +56,12 @@ export default function DesignDetailPage() {
             </p>
 
             <div>
-              <img src={design.imageUrl} alt={`${design.roomType} ${design.style}`} className="plan-image" />
-              <p className="caption">Gambar ilustrasi simulasi, bukan foto ruangan sungguhan.</p>
+              <img src={design.imageUrl} alt={`Denah ${design.roomType} ${design.style}`} className="plan-image" />
+              <p className="caption">Denah indikatif dari ukuran dan furnitur yang dipilih, bukan gambar kerja.</p>
             </div>
 
             <div>
-              <h2 className="display h-section" style={{ marginBottom: 8 }}>Prompt desain</h2>
+              <h2 className="display h-section" style={{ marginBottom: 8 }}>Catatan desain</h2>
               <p className="prompt">{design.prompt}</p>
             </div>
           </div>
@@ -77,7 +77,6 @@ export default function DesignDetailPage() {
                   return (
                     <li key={product.name}>
                       <article className="ptag">
-                        <span className="ptag__shop">{product.shop}</span>
                         <h3 className="ptag__name">{product.name}</h3>
                         <span className="ptag__price rupiah">{formatter.format(product.price)}</span>
                         <div className="button-row">

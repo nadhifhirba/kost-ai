@@ -56,7 +56,7 @@ export default function GenerateClient() {
     <>
       <section className="cabinet on-wood" aria-labelledby="gen-title" style={{ borderLeft: 0, borderRight: 0 }}>
         <div className="page" style={{ padding: 0 }}>
-          <div style={{ marginBottom: 32 }}>
+          <div className="back-row">
             <Link href="/" className="back-link">
               <ArrowLeft size={18} aria-hidden="true" />
               Kembali ke papan kunci
@@ -69,8 +69,8 @@ export default function GenerateClient() {
                 {input.roomType} {input.style}, {input.dimensions} m
               </h1>
               <p className="lead">
-                Halaman ini tidak memanggil model gambar. Yang kamu lihat adalah pratinjau komposisi ruang, plus daftar
-                produk yang cocok dengan ukuran dan gaya yang dipilih.
+                Pratinjau ini disusun dari ukuran, gaya, dan warna yang kamu pilih: denah berskala, catatan komposisi,
+                dan produk yang benar-benar muat di ruang sempit.
               </p>
 
               <ol className="steps">
@@ -105,8 +105,8 @@ export default function GenerateClient() {
                 </li>
                 <li className="step">
                   <div className="step__head">
-                    <strong>3. Prompt yang dipakai</strong>
-                    <span className="step__state">Otomatis dari pilihanmu</span>
+                    <strong>3. Catatan komposisi</strong>
+                    <span className="step__state">Dari pilihanmu</span>
                   </div>
                   <p className="prompt">{generated.prompt}</p>
                 </li>
@@ -124,14 +124,15 @@ export default function GenerateClient() {
             </div>
 
             <div>
-              <div className="plan" role="img" aria-label={`Pratinjau denah ${input.roomType} ${input.style}`}>
-                <span className="plan__block plan__block--line" style={{ inset: '12% 14% 14% 12%' }} />
-                <span className="plan__block plan__block--wood" style={{ inset: '20% 58% 28% 16%' }} />
-                <span className="plan__block plan__block--brass" style={{ inset: '56% 18% 20% 46%' }} />
-                <span className="plan__block plan__block--wood" style={{ inset: '18% 20% 62% 56%' }} />
-                <span className="plan__block plan__block--red" style={{ inset: "62% 74% 24% 20%" }} />
-                <span className="plan__room">{input.roomType}</span>
-              </div>
+              <figure className="plan-figure">
+                <img
+                  src={generated.imageUrl}
+                  alt={`Denah ${input.roomType} ${input.style}, ${input.dimensions} meter, dengan ukuran furnitur`}
+                  className="plan-image"
+                  width={1200}
+                  height={900}
+                />
+              </figure>
               <div className="plan__note">
                   <strong>{input.dimensions} m, {input.style}, {input.color}</strong>
                   <span>Fokus pada sirkulasi, penyimpanan vertikal, dan akses mudah ke barang harian.</span>
@@ -143,7 +144,6 @@ export default function GenerateClient() {
                   {generated.products.map((product) => (
                     <li key={product.name}>
                       <div className="ptag">
-                        <span className="ptag__shop">{product.shop}</span>
                         <span className="ptag__name">{product.name}</span>
                         <span className="ptag__price rupiah">{rupiah.format(product.price)}</span>
                       </div>
