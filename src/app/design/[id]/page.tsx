@@ -24,7 +24,7 @@ export default function DesignDetailPage() {
           Kembali
         </Link>
         <div className="panel" style={{ padding: 24, marginTop: 18 }}>
-          <h1 className="h1" style={{ fontSize: 36 }}>Desain tidak ditemukan</h1>
+          <h2 className="h1" style={{ fontSize: 36 }}>Desain tidak ditemukan</h2>
           <p className="lead">Coba buka desain dari galeri, atau buat mockup baru dari halaman generator.</p>
         </div>
       </main>
@@ -46,13 +46,13 @@ export default function DesignDetailPage() {
           <div className="row" style={{ marginBottom: 18 }}>
             <div>
               <span className="kicker">{design.roomType}</span>
-              <h1 className="h1" style={{ fontSize: 'clamp(30px, 4vw, 48px)', marginBottom: 8 }}>
+              <h2 className="h1" style={{ fontSize: 'clamp(30px, 4vw, 48px)', marginBottom: 8 }}>
                 {design.roomType} {design.style}
-              </h1>
+              </h2>
               <div className="button-row">
                 <span className="tag">{design.dimensions}</span>
                 <span className="tag">{design.style}</span>
-                <span className="tag">Purple accent</span>
+                <span className="tag">Aksen sage</span>
               </div>
             </div>
           </div>
@@ -93,7 +93,7 @@ export default function DesignDetailPage() {
                     <div style={{ flex: 1 }}>
                       <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>{product.shop}</div>
                       <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>{product.name}</h3>
-                      <div style={{ color: '#f5d0fe', fontWeight: 800, fontSize: 18 }}>{formatter.format(product.price)}</div>
+                      <div className="price" style={{ fontSize: 18 }}>{formatter.format(product.price)}</div>
                     </div>
                     <div className="tag">Affiliate-style</div>
                   </div>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 const products = [
   {
@@ -48,7 +48,7 @@ export default function ProdukPage() {
     <main className="shell" style={{ padding: '42px 0 32px' }}>
       <section className="section-head" style={{ marginBottom: 18 }}>
         <div>
-          <h1 className="h1" style={{ fontSize: 'clamp(32px, 4.2vw, 52px)', marginBottom: 8 }}>Produk rekomendasi</h1>
+          <h2 className="h1" style={{ fontSize: 'clamp(32px, 4.2vw, 52px)', marginBottom: 8 }}>Produk rekomendasi</h2>
           <p>Kurasi produk hemat tempat untuk dipakai bersama desain KOST.AI.</p>
         </div>
         <Link href="/" className="pill">
@@ -60,18 +60,21 @@ export default function ProdukPage() {
       <div className="grid-3">
         {products.map((product, index) => (
           <article className="card" key={product.name}>
-            <div className="thumb" style={{ background: `linear-gradient(135deg, rgba(139,92,246,.18), rgba(15,23,42,.96)), radial-gradient(circle at ${20 + index * 10}% 20%, rgba(192,132,252,.35), transparent 30%)` }}>
+            <div className={`thumb tone-${(index % 4) + 1}`}>
               <div style={{ height: '100%', display: 'flex', alignItems: 'end', padding: 18 }}>
                 <span className="badge">
-                  <ShoppingBag size={14} />
-                  Marketplace ready
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 8h14l-1.2 12H6.2Z" />
+                    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+                  </svg>
+                  Bisa dicari di marketplace
                 </span>
               </div>
             </div>
             <div className="card-body">
               <h3 className="card-title">{product.name}</h3>
               <p className="card-copy">{product.note}</p>
-              <div style={{ marginTop: 12, color: '#f5d0fe', fontWeight: 800 }}>{product.price}</div>
+              <div className="price" style={{ marginTop: 12 }}>{product.price}</div>
               <div className="button-row" style={{ marginTop: 16 }}>
                 <a className="button" href={tokopedia(product.query)} target="_blank" rel="noreferrer">
                   Tokopedia

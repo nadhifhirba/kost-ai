@@ -1,8 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowRight, BedDouble, CookingPot, Sofa, Sparkles, WandSparkles } from 'lucide-react';
+import { ArrowRight, BedDouble, CookingPot, Sofa, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useDesignStore } from '@/lib/store';
 
@@ -12,55 +11,55 @@ const styles = ['Minimalis', 'Japandi', 'Industrial', 'Skandinavia', 'Bohemian',
 const colors = ['Netral hangat', 'Putih bersih', 'Kayu alami', 'Abu gelap', 'Pastel lembut', 'Hitam elegan'] as const;
 
 const iconMap: Record<(typeof roomTypes)[number], typeof BedDouble> = {
-  'Kamar Tidur': BedDouble, 'Ruang Tamu': Sofa, 'Dapur Mini': CookingPot,
-  'Kamar Mandi': Sparkles, 'Area Kerja': WandSparkles,
+  'Kamar Tidur': BedDouble,
+  'Ruang Tamu': Sofa,
+  'Dapur Mini': CookingPot,
+  'Kamar Mandi': Sparkles,
+  'Area Kerja': Sparkles,
 };
 
-const fmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-
 export default function HomePage() {
-  const router = useRouter();
   const designs = useDesignStore((s) => s.designs);
   const [roomType, setRoomType] = useState<(typeof roomTypes)[number]>('Kamar Tidur');
   const [dim, setDim] = useState<(typeof dimensions)[number]>('3x3');
   const [style, setStyle] = useState<(typeof styles)[number]>('Japandi');
   const [color, setColor] = useState<(typeof colors)[number]>('Netral hangat');
 
-  const RoomIcon = iconMap[roomType] ?? Sparkles;
+  const saved = useMemo(() => designs.slice(0, 3), [designs]);
 
   return (
     <div className="space-y-12">
-      {/* Hero */}
-      <section className="rounded-2xl border border-[#E8E3DA] bg-white p-8 sm:p-12">
-        <div className="max-w-2xl space-y-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9CAF88]/10 px-3 py-1 text-xs font-semibold text-[#5C4033]">
-            <WandSparkles size={12} /> AI-Powered Design
+      <section className="panel fade-up" style={{ padding: 'clamp(24px, 4vw, 48px)' }}>
+        <div className="space-y-4" style={{ maxWidth: 640 }}>
+          <span className="badge">
+            <Sparkles size={13} aria-hidden="true" />
+            Desain dibantu AI
           </span>
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl" style={{ fontFamily: "var(--font-outfit)" }}>
-            Desain interior kos impian,{" "}
-            <span style={{ color: "#9CAF88" }}>dengan AI</span>
-          </h1>
-          <p className="text-[#7A7268] leading-relaxed max-w-lg">
-            Pilih tipe ruangan, gaya, dan warna. AI akan generate desain interior yang sesuai — lengkap dengan rekomendasi produk.
+          <h2 className="h1">
+            Interior kos yang pas untuk ruang kecil.
+          </h2>
+          <p className="lead">
+            Pilih tipe ruangan, ukuran, gaya, dan warna. Kamu dapat pratinjau layout plus daftar
+            produk yang memang muat di ruang sempit.
           </p>
         </div>
       </section>
 
-      {/* Design form */}
-      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Room type */}
+      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Pilihan desain">
         <div className="space-y-3">
-          <label className="text-sm font-semibold text-[#2D2A26]">Tipe Ruangan</label>
-          <div className="grid grid-cols-2 gap-2">
+          <p className="kicker" id="room-label">Tipe ruangan</p>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="room-label">
             {roomTypes.map((t) => {
               const Icon = iconMap[t] ?? Sparkles;
               return (
                 <button
                   key={t}
+                  type="button"
                   onClick={() => setRoomType(t)}
+                  aria-pressed={roomType === t}
                   className={`style-card flex flex-col items-center gap-1.5 py-3 ${roomType === t ? 'selected' : ''}`}
                 >
-                  <Icon size={18} className={roomType === t ? 'text-[#9CAF88]' : 'text-[#C4B5A5]'} />
+                  <Icon size={18} aria-hidden="true" className={roomType === t ? 'text-[#6E8B5E]' : 'text-[#C4B5A5]'} />
                   <span className="text-[11px] font-medium">{t}</span>
                 </button>
               );
@@ -68,95 +67,69 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Style */}
         <div className="space-y-3">
-          <label className="text-sm font-semibold text-[#2D2A26]">Gaya</label>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="kicker" id="style-label">Gaya</p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="style-label">
             {styles.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStyle(s)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                  style === s
-                    ? 'border-[#9CAF88] bg-[#9CAF88]/10 text-[#5C4033]'
-                    : 'border-[#E8E3DA] text-[#7A7268] hover:border-[#C4B5A5]'
-                }`}
-              >
+              <button key={s} type="button" onClick={() => setStyle(s)} aria-pressed={style === s} className="choice">
                 {s}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Color */}
         <div className="space-y-3">
-          <label className="text-sm font-semibold text-[#2D2A26]">Warna</label>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="kicker" id="color-label">Warna</p>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="color-label">
             {colors.map((c) => (
-              <button
-                key={c}
-                onClick={() => setColor(c)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                  color === c
-                    ? 'border-[#9CAF88] bg-[#9CAF88]/10 text-[#5C4033]'
-                    : 'border-[#E8E3DA] text-[#7A7268] hover:border-[#C4B5A5]'
-                }`}
-              >
+              <button key={c} type="button" onClick={() => setColor(c)} aria-pressed={color === c} className="choice">
                 {c}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Generate CTA */}
-        <div className="flex flex-col justify-end">
-          <Link
-            href={`/generate?room=${roomType}&dim=${dim}&style=${style}&color=${color}`}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5C4033] px-6 py-4 text-sm font-bold text-white transition-all hover:bg-[#3D2A22] hover:shadow-lg"
-          >
-            <WandSparkles size={16} />
-            Generate Desain
-            <ArrowRight size={16} />
-          </Link>
-        </div>
       </section>
 
-      {/* Dimension */}
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-semibold text-[#2D2A26]">Ukuran:</span>
-        {dimensions.map((d) => (
-          <button
-            key={d}
-            onClick={() => setDim(d)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
-              dim === d
-                ? 'border-[#9CAF88] bg-[#9CAF88]/10 text-[#5C4033]'
-                : 'border-[#E8E3DA] text-[#7A7268] hover:border-[#C4B5A5]'
-            }`}
-          >
-            {d === 'custom' ? 'Custom' : `${d} m`}
-          </button>
-        ))}
-      </div>
+      <section className="flex flex-wrap items-end justify-between gap-4" aria-label="Ukuran dan lanjut">
+        <div className="space-y-3">
+          <p className="kicker" id="dim-label">Ukuran</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="dim-label">
+            {dimensions.map((d) => (
+              <button key={d} type="button" onClick={() => setDim(d)} aria-pressed={dim === d} className="choice">
+                {d === 'custom' ? 'Custom' : `${d} m`}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Link
+          href={`/generate?room=${encodeURIComponent(roomType)}&dim=${dim}&style=${encodeURIComponent(style)}&color=${encodeURIComponent(color)}`}
+          className="button"
+          style={{ padding: '14px 22px' }}
+        >
+          Buat konsep
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </section>
 
-      {/* Saved designs */}
-      {designs.length > 0 && (
-        <section>
-          <h2 className="mb-4 text-xl font-bold" style={{ fontFamily: "var(--font-outfit)" }}>
-            Desain Tersimpan
-          </h2>
+      {saved.length > 0 && (
+        <section aria-labelledby="saved-heading">
+          <h2 id="saved-heading" className="section-title mb-4">Desain tersimpan</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {designs.slice(0, 3).map((d) => (
-              <Link key={d.id} href={`/design/${d.id}`} className="room-card group">
-                <div className="aspect-[4/3] bg-[#F5F2ED] flex items-center justify-center">
-                  <RoomIcon size={40} className="text-[#C4B5A5]" />
+            {saved.map((d) => {
+              const SavedIcon = iconMap[d.roomType as (typeof roomTypes)[number]] ?? Sparkles;
+              return (
+              <Link key={d.id} href={`/design/${d.id}`} className="card group">
+                <div className="flex aspect-[4/3] items-center justify-center" style={{ background: 'var(--surface-soft)' }}>
+                  <SavedIcon size={40} aria-hidden="true" className="text-[#C4B5A5]" />
                 </div>
                 <div className="p-4 space-y-1">
-                  <h3 className="font-semibold text-[#2D2A26]">{`${d.roomType} ${d.style}`}</h3>
-                  <p className="text-sm text-[#7A7268]">{d.style}</p>
+                  <h3 className="card-title">{d.roomType}</h3>
+                  <p className="card-copy">{d.dimensions} · {d.style}</p>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
