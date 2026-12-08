@@ -1,17 +1,22 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import GenerateClient from './generate-client';
+
+export const metadata: Metadata = {
+  title: 'Generate konsep | Kost AI',
+  description: 'Pratinjau layout ruang kecil dan daftar produk dari pilihan tipe, gaya, warna, dan ukuran kamu.',
+};
 
 export default function GeneratePage() {
   return (
     <Suspense
       fallback={
-        <main className="shell" style={{ padding: '40px 0 32px' }}>
-          <div className="panel" style={{ padding: 24 }}>
-            <span className="kicker">Memuat generator</span>
-            <h2 className="h1" style={{ fontSize: 'clamp(30px, 4vw, 48px)' }}>Menyiapkan pratinjau konsep...</h2>
-            <p className="lead">Sedang menyiapkan mockup interaktif untuk ruang kecil kamu.</p>
+        <section className="cabinet on-wood" style={{ borderLeft: 0, borderRight: 0 }}>
+          <div className="page" style={{ padding: 0 }}>
+            <h1 className="display h-page">Menyiapkan pratinjau</h1>
+            <p className="lead" style={{ marginTop: 16 }}>Sedang menyiapkan mockup untuk ruang kecil kamu.</p>
           </div>
-        </main>
+        </section>
       }
     >
       <GenerateClient />

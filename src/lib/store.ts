@@ -36,34 +36,20 @@ const roomSvg = ({
   colors: string[];
   label: string;
 }) => {
-  const [bg, glow, accent] = colors;
+  const [bg, , accent] = colors;
   return encodeSvg(`
     <svg width="1200" height="900" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${bg}" />
-          <stop offset="100%" stop-color="#FFFDF9" />
-        </linearGradient>
-        <radialGradient id="glow" cx="50%" cy="20%" r="70%">
-          <stop offset="0%" stop-color="${glow}" stop-opacity="0.42" />
-          <stop offset="100%" stop-color="${glow}" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="1200" height="900" rx="36" fill="url(#bg)" />
-      <rect x="70" y="60" width="1060" height="740" rx="32" fill="rgba(92,64,51,0.03)" stroke="rgba(92,64,51,0.12)" />
-      <ellipse cx="600" cy="140" rx="460" ry="260" fill="url(#glow)" />
-      <rect x="130" y="660" width="940" height="90" rx="26" fill="rgba(92,64,51,0.10)" />
-      <rect x="170" y="540" width="220" height="210" rx="26" fill="rgba(92,64,51,0.07)" stroke="rgba(92,64,51,0.14)" />
-      <rect x="424" y="420" width="360" height="330" rx="28" fill="rgba(92,64,51,0.05)" stroke="rgba(92,64,51,0.14)" />
-      <rect x="828" y="470" width="220" height="280" rx="26" fill="rgba(92,64,51,0.08)" stroke="rgba(92,64,51,0.14)" />
-      <rect x="470" y="180" width="250" height="180" rx="26" fill="${accent}" fill-opacity="0.30" stroke="rgba(92,64,51,0.18)" />
-      <path d="M150 640H1050" stroke="rgba(92,64,51,0.10)" stroke-width="12" stroke-linecap="round" />
-      <path d="M260 510H340" stroke="${accent}" stroke-width="10" stroke-linecap="round" />
-      <path d="M874 510H1008" stroke="${accent}" stroke-width="10" stroke-linecap="round" />
-      <circle cx="960" cy="150" r="50" fill="rgba(156,175,136,0.28)" stroke="rgba(92,64,51,0.14)" />
-      <text x="120" y="120" fill="#2D2A26" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="700">${title}</text>
-      <text x="120" y="168" fill="#7A7268" font-family="Inter, Arial, sans-serif" font-size="24">${label}</text>
-      <text x="120" y="826" fill="#6E8B5E" font-family="Inter, Arial, sans-serif" font-size="22">Konsep Kost AI</text>
+      <rect width="1200" height="900" fill="#F4EFE6" />
+      <rect x="60" y="60" width="1080" height="780" fill="${bg}" stroke="#1F140A" stroke-width="6" />
+      <rect x="130" y="640" width="940" height="90" fill="#E6DCCB" stroke="#1F140A" stroke-width="4" />
+      <rect x="170" y="500" width="220" height="250" fill="#3B2818" stroke="#1F140A" stroke-width="4" />
+      <rect x="424" y="420" width="360" height="330" fill="#C89D3C" stroke="#1F140A" stroke-width="4" />
+      <rect x="828" y="470" width="220" height="280" fill="#3B2818" stroke="#1F140A" stroke-width="4" />
+      <rect x="470" y="250" width="250" height="140" fill="${accent}" stroke="#1F140A" stroke-width="4" />
+      <rect x="880" y="130" width="60" height="60" fill="#B3261E" stroke="#1F140A" stroke-width="4" />
+      <text x="110" y="140" fill="#1F140A" font-family="Arial Narrow, Arial, sans-serif" font-size="56" font-weight="700">${title.toUpperCase()}</text>
+      <text x="110" y="190" fill="#5B4A38" font-family="Arial, sans-serif" font-size="28">${label}</text>
+      <text x="110" y="800" fill="#1F140A" font-family="Arial, sans-serif" font-size="26" font-weight="700">KOST AI</text>
     </svg>
   `);
 };

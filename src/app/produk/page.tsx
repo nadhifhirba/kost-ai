@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Produk rekomendasi | Kost AI',
+  description: 'Kurasi produk hemat tempat untuk kamar kos, lengkap dengan tautan pencarian Tokopedia dan Shopee.',
+};
 
 const products = [
   {
@@ -11,7 +17,7 @@ const products = [
   {
     name: 'Rak besi hitam serbaguna',
     price: 'Rp 980.000',
-    note: 'Storage vertikal untuk ruangan kecil.',
+    note: 'Penyimpanan vertikal untuk ruangan kecil.',
     query: 'rak besi hitam minimalis',
   },
   {
@@ -45,48 +51,41 @@ const shopee = (query: string) => `https://shopee.co.id/search?keyword=${encodeU
 
 export default function ProdukPage() {
   return (
-    <main className="shell" style={{ padding: '42px 0 32px' }}>
-      <section className="section-head" style={{ marginBottom: 18 }}>
-        <div>
-          <h2 className="h1" style={{ fontSize: 'clamp(32px, 4.2vw, 52px)', marginBottom: 8 }}>Produk rekomendasi</h2>
-          <p>Kurasi produk hemat tempat untuk dipakai bersama desain KOST.AI.</p>
+    <section className="cabinet on-wood" aria-labelledby="produk-title" style={{ borderLeft: 0, borderRight: 0 }}>
+      <div className="page" style={{ padding: 0 }}>
+        <div className="page-intro" style={{ paddingTop: 16 }}>
+          <div className="page-intro__text">
+            <h1 id="produk-title" className="display h-page">Produk rekomendasi</h1>
+            <p className="lead">Kurasi produk hemat tempat untuk dipakai bersama desain Kost AI.</p>
+          </div>
+          <Link href="/" className="button">
+            Buat desain baru
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
-        <Link href="/" className="pill">
-          Buat desain baru
-          <ArrowRight size={14} />
-        </Link>
-      </section>
 
-      <div className="grid-3">
-        {products.map((product, index) => (
-          <article className="card" key={product.name}>
-            <div className={`thumb tone-${(index % 4) + 1}`}>
-              <div style={{ height: '100%', display: 'flex', alignItems: 'end', padding: 18 }}>
-                <span className="badge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 8h14l-1.2 12H6.2Z" />
-                    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
-                  </svg>
-                  Bisa dicari di marketplace
-                </span>
-              </div>
-            </div>
-            <div className="card-body">
-              <h3 className="card-title">{product.name}</h3>
-              <p className="card-copy">{product.note}</p>
-              <div className="price" style={{ marginTop: 12 }}>{product.price}</div>
-              <div className="button-row" style={{ marginTop: 16 }}>
-                <a className="button" href={tokopedia(product.query)} target="_blank" rel="noreferrer">
-                  Tokopedia
-                </a>
-                <a className="button button-ghost" href={shopee(product.query)} target="_blank" rel="noreferrer">
-                  Shopee
-                </a>
-              </div>
-            </div>
-          </article>
-        ))}
+        <div className="rail">
+          <ul className="products products--3">
+            {products.map((product) => (
+              <li key={product.query}>
+                <article className="ptag">
+                  <h2 className="ptag__name">{product.name}</h2>
+                  <p className="ptag__note">{product.note}</p>
+                  <span className="ptag__price rupiah">{product.price}</span>
+                  <div className="button-row">
+                    <a className="button" href={tokopedia(product.query)} target="_blank" rel="noreferrer">
+                      Tokopedia
+                    </a>
+                    <a className="button button--line" href={shopee(product.query)} target="_blank" rel="noreferrer">
+                      Shopee
+                    </a>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </main>
+    </section>
   );
 }

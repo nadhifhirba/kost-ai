@@ -1,14 +1,18 @@
 # Kost AI
 
-A concept tool for small rented rooms (kos). Pick room type, size, style, and colour, and get a
-layout preview plus a product list that actually fits a 2x2 or 3x3 room.
+Papan kunci untuk merancang interior kos: ambil satu kunci ruangan, pilih gaya, warna dan ukuran, lalu lihat konsep plus produk yang muat.
+
+![Papan kunci Kost AI](public/readme/hero.png)
 
 ## What it does
 
-- Choose room type, dimensions, style, and colour on the home screen.
-- `/generate` shows a CSS room composition, a progress simulation, and the generated prompt.
-- `/design/[id]` keeps a saved concept with its product list and marketplace links.
-- `/produk` lists stand-alone furniture picks; `/inspirasi` holds ready-made layout references.
+- Home is a key cabinet: each room type hangs on its own hook, with style, colour and size chosen on tags below.
+- `/generate` shows a flat plan preview, a timed progress simulation and the generated prompt.
+- `/design/[id]` keeps a saved concept with its product list and Tokopedia/Shopee search links.
+- `/inspirasi` holds eight ready-made layout references; `/produk` lists stand-alone furniture picks.
+
+There is no image model behind it. The plan preview and the saved-concept illustration are generated
+locally in `src/lib/store.ts`, progress is a timer, and saved designs live in a Zustand store that resets on reload.
 
 ## Run it
 
@@ -17,12 +21,6 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Production check: `npm run build`.
+Open http://localhost:3000. Production check: `npm run build && npm start`.
 
-## Status
-
-Front end only. There is no image model behind it: the "render" is a CSS/SVG composition generated
-in `src/lib/store.ts`, and the progress bar is a timed simulation, not a request. Saved designs live
-in a Zustand store and reset on reload. Marketplace links open Tokopedia/Shopee search pages.
-
-Stack: Next.js 16 (App Router), React 19, Tailwind 4, Zustand, lucide-react.
+Stack: Next.js 16, React 19, Tailwind 4 (base only), Zustand, lucide-react. Fonts: Big Shoulders Stencil and IBM Plex Sans.
