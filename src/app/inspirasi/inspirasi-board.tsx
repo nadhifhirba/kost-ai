@@ -4,14 +4,15 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { HookRow, Slip, pad } from '@/components/cabinet';
-import { planSvg, type PlanKey } from '@/lib/plan';
+import { HookRow, PlanSheet, Slip, pad } from '@/components/cabinet';
+import { planLegend, planSvg, type PlanKey } from '@/lib/plan';
+import { defaultColor } from '@/lib/store';
 
 const palette = {
-  walnut: { name: 'Walnut', hex: '#5C4033' },
-  sage: { name: 'Sage', hex: '#9CAF88' },
-  linen: { name: 'Linen', hex: '#E8E3DA' },
-  clay: { name: 'Clay', hex: '#C4B5A5' },
+  walnut: { name: 'Jati tua', hex: '#5C4033' },
+  sage: { name: 'Hijau lumut', hex: '#9CAF88' },
+  linen: { name: 'Kapur', hex: '#E8E3DA' },
+  clay: { name: 'Lempung', hex: '#C4B5A5' },
   stone: { name: 'Batu', hex: '#7A7268' },
   cream: { name: 'Krem', hex: '#FFFDF9' },
 } as const;
@@ -123,19 +124,17 @@ export default function InspirasiBoard() {
   const [picked, setPicked] = useState(0);
   const ref = references[picked];
   const items = references.map((r, i) => ({ id: String(i), numeral: pad(i + 1), name: r.short }));
-  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=3x3&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent('Netral hangat')}` as Route;
+  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=3x3&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
 
   return (
     <div className="bench bench--stack">
       <section className="board board--wide" aria-label="Papan denah">
-        <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Delapan denah" scroll takenLabel="Dilihat" />
+        <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Delapan denah" scroll />
       </section>
 
-      <figure className="sheet">
-        <img src={planSvg(ref.plan, { palette: ref.tones })} alt={`Denah ${ref.title}`} width={1200} height={900} />
-      </figure>
+      <PlanSheet drawing={planSvg(ref.plan, { floor: ref.tones[0], accent: ref.swatches[0].hex })} plan={ref.plan} size={planLegend(ref.plan).size} />
 
-      <Slip numeral={pad(picked + 1)}>
+      <Slip>
         <h1 className="slip__title">{ref.title}</h1>
         <p className="slip__lead">{ref.summary}</p>
         <div className="field">

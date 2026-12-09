@@ -25,7 +25,6 @@ export type PlanSpec = {
 };
 
 const INK = '#2A0F09';
-const PAPER = '#FAF8F7';
 const PAPER_DEEP = '#ECE6E3';
 const BRASS = '#C9A227';
 const CREAM = '#FBF8F6';
@@ -66,7 +65,7 @@ export const PLANS = {
       { short: 'Nakas', label: 'Nakas 40×40', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'sw', tone: 'line' },
     ],
     notes: [
-      'Kasur 120×200 menempel dinding utara dan menyisakan 85 cm di kaki kasur untuk jalur masuk.',
+      'Kasur 120×200 rapat ke dinding barat, kepala di utara, dan menyisakan 85 cm di kaki kasur untuk jalur ke pintu.',
       'Lemari 60 cm di dinding timur, meja 1 m di bawah jendela, nakas di sudut barat daya.',
     ],
   },
@@ -207,39 +206,38 @@ const spans = (length: number, holes: Span[]): Span[] => {
   return out;
 };
 
-/**
- * A plan view is drawn from the same numbers the copy quotes: wall openings,
- * door swing and furniture footprints all come from one spec.
- */
+export type PlanLegendItem = { n: number; short: string; w: number; d: number };
+
+export const planLegend = (key: PlanKey, size?: { w: number; d: number }) => {
+  const spec = resolvePlan(key, size);
+  return {
+    room: spec.room,
+    size: spec.size,
+    area: (spec.size.w * spec.size.d).toFixed(1).replace('.', ','),
+    title: `${spec.room} ${meters(spec.size.w)}×${meters(spec.size.d)} m`,
+    items: spec.items.map((item, index): PlanLegendItem => ({ n: index + 1, short: item.short, w: Math.round(item.w * 100), d: Math.round(item.d * 100) })),
+  };
+};
+
 export function planSvg(
   key: PlanKey,
-  options: { palette?: [string, string, string]; size?: { w: number; d: number }; compact?: boolean } = {},
+  options: { floor?: string; accent?: string; size?: { w: number; d: number } } = {},
 ): string {
   const spec = resolvePlan(key, options.size);
-  const accent = options.palette?.[2] ?? BRASS;
-  const floor = options.palette?.[0] ?? '#FAF8F7';
-  const compact = options.compact ?? false;
+  const accent = options.accent ?? BRASS;
+  const floor = options.floor ?? '#FAF8F7';
 
-  const sheetW = compact ? 800 : 1200;
-  const sheetH = compact ? 600 : 900;
-  const boxX = compact ? 50 : 90;
-  const boxY = compact ? 90 : 110;
-  const boxW = compact ? 520 : 660;
-  const boxH = compact ? 360 : 640;
-
-  const scale = Math.min(boxW / spec.size.w, boxH / spec.size.d);
+  const scale = Math.min(480 / spec.size.w, 440 / spec.size.d);
   const planW = spec.size.w * scale;
   const planH = spec.size.d * scale;
-  const ox = boxX + (boxW - planW) / 2;
-  const oy = boxY + (boxH - planH) / 2;
-  const wall = Math.max(9, Math.min(24, 0.12 * scale));
-  const font = "'Arial Narrow', 'Helvetica Neue', Arial, sans-serif";
+  const wall = Math.max(12, Math.min(24, 0.12 * scale));
+  const ox = 96;
+  const oy = wall + 12;
+  const sheetW = Math.round(ox + planW + wall + 24);
+  const sheetH = Math.round(oy + planH + wall + 96);
   const parts: string[] = [];
 
-  parts.push(
-    `<rect width="${sheetW}" height="${sheetH}" fill="${PAPER}"/>`,
-    `<rect x="${ox}" y="${oy}" width="${planW}" height="${planH}" fill="${floor}"/>`,
-  );
+  parts.push(`<rect x="${ox}" y="${oy}" width="${planW.toFixed(1)}" height="${planH.toFixed(1)}" fill="${floor}"/>`);
 
   const grid: string[] = [];
   for (let gx = 1; gx < spec.size.w; gx += 1) {
@@ -251,9 +249,7 @@ export function planSvg(
     grid.push(`M${ox},${py.toFixed(1)}H${(ox + planW).toFixed(1)}`);
   }
   if (grid.length) {
-    parts.push(
-      `<path d="${grid.join('')}" stroke="${PAPER_DEEP}" stroke-width="1.5" stroke-dasharray="6 8" fill="none"/>`,
-    );
+    parts.push(`<path d="${grid.join('')}" stroke="${PAPER_DEEP}" stroke-width="2" stroke-dasharray="6 8" fill="none"/>`);
   }
 
   const wallPath: string[] = [];
@@ -355,85 +351,26 @@ export function planSvg(
     const d = item.d * scale;
     parts.push(
       `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${d.toFixed(1)}" fill="${tone.fill}" stroke="${INK}" stroke-width="3"/>`,
+      `<circle cx="${(x + w / 2).toFixed(1)}" cy="${(y + d / 2).toFixed(1)}" r="20" fill="${INK}"/>`,
+      `<text x="${(x + w / 2).toFixed(1)}" y="${(y + d / 2 + 9).toFixed(1)}" text-anchor="middle" font-size="26" font-weight="700" fill="${CREAM}">${index + 1}</text>`,
     );
-    if (compact) {
-      if (w > 96 && d > 40) {
-        parts.push(
-          `<text x="${(x + w / 2).toFixed(1)}" y="${(y + d / 2 + 7).toFixed(1)}" text-anchor="middle" font-family="${font}" font-size="22" font-weight="700" fill="${tone.ink}">${esc(item.short.toUpperCase())}</text>`,
-        );
-      }
-    } else {
-      parts.push(
-        `<circle cx="${(x + 20).toFixed(1)}" cy="${(y + 20).toFixed(1)}" r="14" fill="${INK}"/>`,
-        `<text x="${(x + 20).toFixed(1)}" y="${(y + 26).toFixed(1)}" text-anchor="middle" font-family="${font}" font-size="18" font-weight="700" fill="${CREAM}">${index + 1}</text>`,
-      );
-    }
   });
 
   const tick = 9;
-  const dimY = oy + planH + wall + 34;
+  const dimY = oy + planH + wall + 28;
   parts.push(
     `<path d="M${ox.toFixed(1)},${dimY.toFixed(1)}H${(ox + planW).toFixed(1)}" stroke="${INK}" stroke-width="2"/>`,
-    `<path d="M${ox.toFixed(1)},${(dimY - tick).toFixed(1)}l${tick * 1.6},${tick * 2}M${(ox + planW).toFixed(1)},${(dimY - tick).toFixed(1)}l${tick * 1.6},${tick * 2}" stroke="${INK}" stroke-width="2.5"/>`,
-    `<text x="${(ox + planW / 2).toFixed(1)}" y="${(dimY + 36).toFixed(1)}" text-anchor="middle" font-family="${font}" font-size="26" font-weight="700" fill="${INK}">${meters(spec.size.w)} M</text>`,
+    `<path d="M${ox.toFixed(1)},${(dimY - tick).toFixed(1)}v${tick * 2}M${(ox + planW).toFixed(1)},${(dimY - tick).toFixed(1)}v${tick * 2}" stroke="${INK}" stroke-width="2.5"/>`,
+    `<text x="${(ox + planW / 2).toFixed(1)}" y="${(dimY + 38).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">lebar ${meters(spec.size.w)} m</text>`,
   );
 
-  const dimX = ox - wall - 30;
+  const dimX = ox - wall - 24;
+  const midY = oy + planH / 2;
   parts.push(
     `<path d="M${dimX.toFixed(1)},${oy.toFixed(1)}V${(oy + planH).toFixed(1)}" stroke="${INK}" stroke-width="2"/>`,
-    `<path d="M${(dimX - tick).toFixed(1)},${oy.toFixed(1)}l${tick * 2},${tick * 1.6}M${(dimX - tick).toFixed(1)},${(oy + planH).toFixed(1)}l${tick * 2},${tick * 1.6}" stroke="${INK}" stroke-width="2.5"/>`,
-    `<text x="${(dimX - 12).toFixed(1)}" y="${(oy + planH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(dimX - 12).toFixed(1)} ${(oy + planH / 2).toFixed(1)})" font-family="${font}" font-size="26" font-weight="700" fill="${INK}">${meters(spec.size.d)} M</text>`,
+    `<path d="M${(dimX - tick).toFixed(1)},${oy.toFixed(1)}h${tick * 2}M${(dimX - tick).toFixed(1)},${(oy + planH).toFixed(1)}h${tick * 2}" stroke="${INK}" stroke-width="2.5"/>`,
+    `<text x="${(dimX - 14).toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(dimX - 14).toFixed(1)} ${midY.toFixed(1)})" font-size="30" font-weight="700" fill="${INK}">panjang ${meters(spec.size.d)} m</text>`,
   );
 
-  const title = `${spec.room} ${meters(spec.size.w)}×${meters(spec.size.d)} m`;
-  parts.push(
-    `<text x="${boxX}" y="${compact ? 44 : 44}" font-family="${font}" font-size="${compact ? 22 : 20}" font-weight="700" letter-spacing="4" fill="#5E3A32">DENAH LANTAI</text>`,
-    `<text x="${boxX}" y="${compact ? 84 : 86}" font-family="${font}" font-size="${compact ? 40 : 44}" font-weight="700" letter-spacing="-0.5" fill="${INK}">${esc(title.toUpperCase())}</text>`,
-  );
-
-  if (!compact) {
-    const colX = 830;
-    const area = (spec.size.w * spec.size.d).toFixed(1).replace('.', ',');
-    parts.push(
-      `<path d="M${colX - 24},110V840" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="150" font-family="${font}" font-size="20" font-weight="700" letter-spacing="4" fill="#5E3A32">KETERANGAN</text>`,
-    );
-    spec.items.forEach((item, index) => {
-      const row = 196 + index * 40;
-      parts.push(
-        `<circle cx="${colX + 14}" cy="${row - 8}" r="13" fill="${INK}"/>`,
-        `<text x="${colX + 14}" y="${row - 2}" text-anchor="middle" font-family="${font}" font-size="17" font-weight="700" fill="${CREAM}">${index + 1}</text>`,
-        `<text x="${colX + 40}" y="${row}" font-family="${font}" font-size="23" font-weight="700" fill="${INK}">${esc(item.short)}</text>`,
-        `<text x="${colX + 40}" y="${row + 22}" font-family="${font}" font-size="19" fill="#5E3A32">${mm(item.w)}×${mm(item.d)} cm</text>`,
-      );
-    });
-    const ruleY = 196 + spec.items.length * 40 + 16;
-    parts.push(
-      `<path d="M${colX},${ruleY}H1152" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="${ruleY + 34}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5E3A32">LUAS LANTAI</text>`,
-      `<text x="${colX}" y="${ruleY + 72}" font-family="${font}" font-size="30" font-weight="700" fill="${INK}">${area} m²</text>`,
-      `<path d="M${colX},${ruleY + 100}H1152" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="${ruleY + 134}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5E3A32">SKALA GRAFIS</text>`,
-    );
-    const barY = ruleY + 156;
-    for (let i = 0; i < 3; i += 1) {
-      parts.push(
-        `<rect x="${colX + i * scale}" y="${barY}" width="${scale}" height="14" fill="${i % 2 === 0 ? INK : CREAM}" stroke="${INK}" stroke-width="2"/>`,
-      );
-    }
-    parts.push(`<text x="${colX + 3 * scale + 10}" y="${barY + 14}" font-family="${font}" font-size="19" font-weight="700" fill="${INK}">3 M</text>`);
-
-    const northX = 1108;
-    const northY = 760;
-    parts.push(
-      `<circle cx="${northX}" cy="${northY}" r="42" fill="none" stroke="${INK}" stroke-width="2"/>`,
-      `<path d="M${northX},${northY + 26}L${northX - 13},${northY + 34}L${northX},${northY - 30}L${northX + 13},${northY + 34}Z" fill="${INK}"/>`,
-      `<text x="${northX}" y="${northY + 62}" text-anchor="middle" font-family="${font}" font-size="18" font-weight="700" letter-spacing="2" fill="${INK}">UTARA</text>`,
-      `<text x="${colX}" y="866" font-family="${font}" font-size="17" font-weight="700" letter-spacing="2" fill="#5E3A32">DENAH INDIKATIF · GANTUNGAN</text>`,
-    );
-  }
-
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${sheetW}" height="${sheetH}" viewBox="0 0 ${sheetW} ${sheetH}">${parts.join('')}</svg>`,
-  )}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-text),'Arial Narrow',sans-serif" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${parts.join('')}</svg>`;
 }

@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Slip } from '@/components/cabinet';
-import { buildGeneratedDesign, useDesignStore } from '@/lib/store';
+import { PlanSheet, Slip } from '@/components/cabinet';
+import { buildGeneratedDesign, colorHex, defaultColor, useDesignStore } from '@/lib/store';
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
@@ -22,14 +22,14 @@ export default function GenerateClient() {
       roomType: searchParams.get('roomType') ?? searchParams.get('room') ?? 'Kamar Tidur',
       dimensions: searchParams.get('dimensions') ?? searchParams.get('dim') ?? '3x3',
       style: searchParams.get('style') ?? 'Japandi',
-      color: searchParams.get('color') ?? 'Netral hangat',
+      color: searchParams.get('color') ?? defaultColor,
     }),
     [queryKey],
   );
 
   const generated = useMemo(() => buildGeneratedDesign(input), [queryKey]);
+  const linked = generated.products.every((p) => p.ref);
   const total = generated.products.reduce((sum, p) => sum + p.price, 0);
-  const sizeLabel = input.dimensions === 'custom' ? 'ukuran sendiri' : `${input.dimensions.replace('x', '×')} m`;
 
   useEffect(() => {
     setProcessing(true);
@@ -52,16 +52,9 @@ export default function GenerateClient() {
 
   return (
     <div className="bench">
-      <figure className="sheet" data-drawing={processing ? 'true' : 'false'}>
-        <img
-          src={generated.imageUrl}
-          alt={`Denah ${input.roomType} ${input.style}, ${sizeLabel}, dengan ukuran furnitur`}
-          width={1200}
-          height={900}
-        />
-      </figure>
+      <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} />
 
-      <Slip numeral={<>{progress}<span className="slip__unit">%</span></>}>
+      <Slip>
         <Link href="/" className="back">
           <ArrowLeft size={18} aria-hidden="true" />
           Kembali ke papan
@@ -70,7 +63,11 @@ export default function GenerateClient() {
           {input.roomType} {input.style}
         </h1>
         <p className="slip__lead">
-          {sizeLabel}, {input.color.toLowerCase()}. {processing ? 'Denah sedang digambar.' : 'Denah selesai digambar.'}
+          {generated.dimensions}. {processing ? 'Denah sedang digambar.' : 'Denah selesai digambar.'}
+        </p>
+        <p className="chosen">
+          <span className="chosen__dot" style={{ background: colorHex(input.color) }} aria-hidden="true" />
+          Warna aksen: {input.color}
         </p>
         <div
           className="meter"
@@ -88,7 +85,10 @@ export default function GenerateClient() {
         <ul className="receipt" aria-label="Daftar belanja">
           {generated.products.map((p) => (
             <li key={p.name} className="receipt__row">
-              <span>{p.name}</span>
+              <span className="receipt__name">
+                {linked && p.ref ? <span className="legend__n">{p.ref}</span> : null}
+                {p.name}
+              </span>
               <span className="figure">{rupiah.format(p.price)}</span>
             </li>
           ))}

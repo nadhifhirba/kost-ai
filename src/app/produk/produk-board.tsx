@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { HookRow, Slip, pad } from '@/components/cabinet';
 import { marketplaceSearch } from '@/lib/store';
@@ -24,28 +25,22 @@ export default function ProdukBoard() {
   return (
     <div className="bench">
       <section className="board" aria-label="Papan label harga">
-        <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Enam perabot" scroll takenLabel="Dilihat" />
-        <p className="board__note">Perabot yang muat di kamar kos. Harga dicek 8 Desember 2026.</p>
+        <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Enam perabot" scroll />
+        <p className="board__note">Perabot yang muat di kamar kos. Harga perkiraan per 8 Desember 2026.</p>
       </section>
 
-      <Slip
-        small
-        numeral={
-          <>
-            {Math.round(p.price / 1000)}
-            <span className="slip__unit">rb</span>
-          </>
-        }
-      >
+      <Slip>
         <h1 className="slip__title">{p.name}</h1>
         <p className="slip__lead">{p.note}</p>
         <p className="slip__price figure">{rupiah.format(p.price)}</p>
         <div className="act-row">
-          <a className="act" href={marketplaceSearch('Tokopedia', p.query)} target="_blank" rel="noreferrer">
+          <a className="act act--line" href={marketplaceSearch('Tokopedia', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Tokopedia`}>
             Cari di Tokopedia
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
-          <a className="act act--line" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer">
+          <a className="act act--line" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Shopee`}>
             Cari di Shopee
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>
       </Slip>
