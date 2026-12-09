@@ -23,7 +23,7 @@ export default function DesignDetailPage() {
           <div className="notice" style={{ paddingBottom: 0 }}>
             <h1 id="missing-title" className="display h-page">Kait ini kosong</h1>
             <p className="lead">
-              Desain tidak ditemukan. Coba buka desain dari papan kunci, atau buat konsep baru dari halaman utama.
+              Desain ini tidak ada di papanmu.
             </p>
             <div className="button-row">
               <Link href="/" className="button">Kembali ke papan kunci</Link>
@@ -69,7 +69,7 @@ export default function DesignDetailPage() {
           <div>
             <div className="rail">
               <h2 className="display h-section rail-label" style={{ color: 'var(--cream)' }}>Produk rekomendasi</h2>
-              <p className="prompt">Semua tombol mengarah ke pencarian marketplace agar mudah dibandingkan.</p>
+              <p className="prompt">Tombol toko membuka hasil pencarian.</p>
               <ul className="products" style={{ marginTop: 16 }}>
                 {design.products.map((product) => {
                   const tokoUrl = marketplaceSearch('Tokopedia', product.name);
@@ -99,8 +99,7 @@ export default function DesignDetailPage() {
               <span className="rupiah">{formatter.format(total)}</span>
             </div>
             <p className="fineprint">
-              Paket ini dirancang untuk ruang kecil: satu item utama dan penyimpanan hemat tempat
-              supaya ruangan terasa lebih lega.
+              Harga dicek dari hasil pencarian Desember 2026 dan bisa berubah di toko.
             </p>
           </div>
         </div>

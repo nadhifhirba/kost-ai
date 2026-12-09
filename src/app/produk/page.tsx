@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Produk rekomendasi | Kost AI',
+  title: 'Produk rekomendasi | Gantungan',
   description: 'Kurasi produk hemat tempat untuk kamar kos, lengkap dengan tautan pencarian Tokopedia dan Shopee.',
 };
 
@@ -11,37 +11,37 @@ const products = [
   {
     name: 'Meja lipat dinding compact',
     price: 'Rp 785.000',
-    note: 'Cocok untuk kamar kos dan area kerja 2x2.',
+    note: 'Terlipat setebal 6 cm, muat di dinding 2x2 m.',
     query: 'meja lipat dinding minimalis',
   },
   {
     name: 'Rak besi hitam serbaguna',
     price: 'Rp 980.000',
-    note: 'Penyimpanan vertikal untuk ruangan kecil.',
+    note: 'Lima susun, lebar 60 cm, kuat menahan 15 kg per rak.',
     query: 'rak besi hitam minimalis',
   },
   {
-    name: 'Lampu ambient hangat',
+    name: 'Lampu meja cahaya hangat',
     price: 'Rp 275.000',
-    note: 'Bikin ruang kecil terasa lebih tenang.',
-    query: 'lampu ambient hangat kamar',
+    note: 'Bohlam 2700K, kabel 1,5 m, colokan biasa.',
+    query: 'lampu meja cahaya hangat kamar',
   },
   {
     name: 'Cermin LED bulat',
     price: 'Rp 575.000',
-    note: 'Memberi ilusi ruang lebih lega.',
+    note: 'Diameter 50 cm, tiga mode cahaya, tempel di dinding.',
     query: 'cermin led bulat kamar mandi',
   },
   {
     name: 'Keranjang laundry slim',
     price: 'Rp 180.000',
-    note: 'Masuk ke ruang sempit tanpa mengganggu jalur jalan.',
+    note: 'Lebar 28 cm, berdiri di sela lemari dan pintu.',
     query: 'keranjang laundry slim',
   },
   {
-    name: 'Pegboard organizer',
+    name: 'Papan pegboard',
     price: 'Rp 265.000',
-    note: 'Rapi untuk kabel, alat tulis, dan aksesori kecil.',
+    note: 'Panel 60 cm dengan 12 kait dan 2 keranjang kecil.',
     query: 'pegboard organizer meja kerja',
   },
 ] as const;
@@ -56,7 +56,7 @@ export default function ProdukPage() {
         <div className="page-intro" style={{ paddingTop: 16 }}>
           <div className="page-intro__text">
             <h1 id="produk-title" className="display h-page">Produk rekomendasi</h1>
-            <p className="lead">Kurasi produk hemat tempat untuk dipakai bersama desain Kost AI.</p>
+            <p className="lead">Perabot yang muat di kamar kos.</p>
           </div>
           <Link href="/" className="button">
             Buat desain baru

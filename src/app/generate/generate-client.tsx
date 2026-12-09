@@ -69,8 +69,7 @@ export default function GenerateClient() {
                 {input.roomType} {input.style}, {input.dimensions} m
               </h1>
               <p className="lead">
-                Pratinjau ini disusun dari ukuran, gaya, dan warna yang kamu pilih: denah berskala, catatan komposisi,
-                dan produk yang benar-benar muat di ruang sempit.
+                Denah berskala dan daftar belanja dari pilihanmu.
               </p>
 
               <ol className="steps">
@@ -135,12 +134,12 @@ export default function GenerateClient() {
               </figure>
               <div className="plan__note">
                   <strong>{input.dimensions} m, {input.style}, {input.color}</strong>
-                  <span>Fokus pada sirkulasi, penyimpanan vertikal, dan akses mudah ke barang harian.</span>
+                  <span>Jalur jalan 60 cm tetap kosong; barang harian di rak setinggi bahu.</span>
                 </div>
 
               <div className="rail" style={{ marginTop: 32 }}>
                 <p className="label rail-label"><span>Produk yang cocok</span></p>
-                <ul className="products products--3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+                <ul className="products products--3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
                   {generated.products.map((product) => (
                     <li key={product.name}>
                       <div className="ptag">

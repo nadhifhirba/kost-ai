@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { planSvg, type PlanKey } from '@/lib/plan';
 
 export const metadata: Metadata = {
-  title: 'Inspirasi ruang kecil | Kost AI',
+  title: 'Inspirasi ruang kecil | Gantungan',
   description: 'Delapan denah siap pakai untuk ruang kos: palet warna, ukuran furnitur, dan daftar barang.',
 };
 
@@ -110,7 +110,7 @@ export default function InspirasiPage() {
         <div className="page-intro" style={{ paddingTop: 16 }}>
           <div className="page-intro__text">
             <h1 id="inspirasi-title" className="display h-page">Inspirasi untuk ruang kecil</h1>
-            <p className="lead">Delapan denah siap pakai, lengkap dengan ukuran furnitur, palet warna, dan barang yang perlu dibeli.</p>
+            <p className="lead">Delapan denah siap pakai, lengkap dengan ukuran.</p>
           </div>
           <Link href="/" className="button">
             Ke papan kunci

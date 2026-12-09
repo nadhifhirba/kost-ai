@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const items = [
   { href: '/', label: 'Beranda' },
-  { href: '/generate', label: 'Generate' },
+  { href: '/generate', label: 'Buat konsep' },
   { href: '/inspirasi', label: 'Inspirasi' },
   { href: '/produk', label: 'Produk' },
 ] as const;

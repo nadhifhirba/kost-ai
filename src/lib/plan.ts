@@ -24,11 +24,11 @@ export type PlanSpec = {
   notes: string[];
 };
 
-const INK = '#1F140A';
-const PAPER = '#F4EFE6';
-const PAPER_DEEP = '#E6DCCB';
-const BRASS = '#C89D3C';
-const CREAM = '#F8F3E8';
+const INK = '#2A0F09';
+const PAPER = '#FAF8F7';
+const PAPER_DEEP = '#ECE6E3';
+const BRASS = '#C9A227';
+const CREAM = '#FBF8F6';
 
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -40,11 +40,11 @@ const mm = (value: number) => `${Math.round(value * 100)}`;
 const toneOf = (tone: Tone | undefined, accent: string) => {
   switch (tone) {
     case 'wood':
-      return { fill: '#3B2818', ink: CREAM };
+      return { fill: '#4A1F14', ink: CREAM };
     case 'brass':
       return { fill: BRASS, ink: INK };
     case 'red':
-      return { fill: '#B3261E', ink: CREAM };
+      return { fill: '#C0392B', ink: CREAM };
     case 'accent':
       return { fill: accent, ink: INK };
     case 'line':
@@ -217,7 +217,7 @@ export function planSvg(
 ): string {
   const spec = resolvePlan(key, options.size);
   const accent = options.palette?.[2] ?? BRASS;
-  const floor = options.palette?.[0] ?? '#FFFDF9';
+  const floor = options.palette?.[0] ?? '#FAF8F7';
   const compact = options.compact ?? false;
 
   const sheetW = compact ? 800 : 1200;
@@ -387,7 +387,7 @@ export function planSvg(
 
   const title = `${spec.room} ${meters(spec.size.w)}×${meters(spec.size.d)} m`;
   parts.push(
-    `<text x="${boxX}" y="${compact ? 44 : 44}" font-family="${font}" font-size="${compact ? 22 : 20}" font-weight="700" letter-spacing="4" fill="#5B4A38">DENAH LANTAI</text>`,
+    `<text x="${boxX}" y="${compact ? 44 : 44}" font-family="${font}" font-size="${compact ? 22 : 20}" font-weight="700" letter-spacing="4" fill="#5E3A32">DENAH LANTAI</text>`,
     `<text x="${boxX}" y="${compact ? 84 : 86}" font-family="${font}" font-size="${compact ? 40 : 44}" font-weight="700" letter-spacing="-0.5" fill="${INK}">${esc(title.toUpperCase())}</text>`,
   );
 
@@ -396,7 +396,7 @@ export function planSvg(
     const area = (spec.size.w * spec.size.d).toFixed(1).replace('.', ',');
     parts.push(
       `<path d="M${colX - 24},110V840" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="150" font-family="${font}" font-size="20" font-weight="700" letter-spacing="4" fill="#5B4A38">KETERANGAN</text>`,
+      `<text x="${colX}" y="150" font-family="${font}" font-size="20" font-weight="700" letter-spacing="4" fill="#5E3A32">KETERANGAN</text>`,
     );
     spec.items.forEach((item, index) => {
       const row = 196 + index * 40;
@@ -404,16 +404,16 @@ export function planSvg(
         `<circle cx="${colX + 14}" cy="${row - 8}" r="13" fill="${INK}"/>`,
         `<text x="${colX + 14}" y="${row - 2}" text-anchor="middle" font-family="${font}" font-size="17" font-weight="700" fill="${CREAM}">${index + 1}</text>`,
         `<text x="${colX + 40}" y="${row}" font-family="${font}" font-size="23" font-weight="700" fill="${INK}">${esc(item.short)}</text>`,
-        `<text x="${colX + 40}" y="${row + 22}" font-family="${font}" font-size="19" fill="#5B4A38">${mm(item.w)}×${mm(item.d)} cm</text>`,
+        `<text x="${colX + 40}" y="${row + 22}" font-family="${font}" font-size="19" fill="#5E3A32">${mm(item.w)}×${mm(item.d)} cm</text>`,
       );
     });
     const ruleY = 196 + spec.items.length * 40 + 16;
     parts.push(
       `<path d="M${colX},${ruleY}H1152" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="${ruleY + 34}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5B4A38">LUAS LANTAI</text>`,
+      `<text x="${colX}" y="${ruleY + 34}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5E3A32">LUAS LANTAI</text>`,
       `<text x="${colX}" y="${ruleY + 72}" font-family="${font}" font-size="30" font-weight="700" fill="${INK}">${area} m²</text>`,
       `<path d="M${colX},${ruleY + 100}H1152" stroke="${INK}" stroke-width="2"/>`,
-      `<text x="${colX}" y="${ruleY + 134}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5B4A38">SKALA GRAFIS</text>`,
+      `<text x="${colX}" y="${ruleY + 134}" font-family="${font}" font-size="19" font-weight="700" letter-spacing="3" fill="#5E3A32">SKALA GRAFIS</text>`,
     );
     const barY = ruleY + 156;
     for (let i = 0; i < 3; i += 1) {
@@ -429,7 +429,7 @@ export function planSvg(
       `<circle cx="${northX}" cy="${northY}" r="42" fill="none" stroke="${INK}" stroke-width="2"/>`,
       `<path d="M${northX},${northY + 26}L${northX - 13},${northY + 34}L${northX},${northY - 30}L${northX + 13},${northY + 34}Z" fill="${INK}"/>`,
       `<text x="${northX}" y="${northY + 62}" text-anchor="middle" font-family="${font}" font-size="18" font-weight="700" letter-spacing="2" fill="${INK}">UTARA</text>`,
-      `<text x="${colX}" y="866" font-family="${font}" font-size="17" font-weight="700" letter-spacing="2" fill="#5B4A38">DENAH INDIKATIF · KOST AI</text>`,
+      `<text x="${colX}" y="866" font-family="${font}" font-size="17" font-weight="700" letter-spacing="2" fill="#5E3A32">DENAH INDIKATIF · GANTUNGAN</text>`,
     );
   }
 

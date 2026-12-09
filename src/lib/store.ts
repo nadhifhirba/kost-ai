@@ -122,7 +122,7 @@ export const seedDesigns: Design[] = [
     createdAt: '2026-11-16T18:00:00.000Z',
     products: [
       {
-        name: 'Lampu gantung bohlam exposed',
+        name: 'Lampu gantung bohlam terbuka',
         price: 325000,
         affiliateUrl: tokopediaUrl('lampu gantung bohlam industrial'),
         shop: 'Tokopedia',
@@ -182,13 +182,13 @@ export const seedDesigns: Design[] = [
         shop: 'Tokopedia',
       },
       {
-        name: 'Pegboard organizer 60 cm',
+        name: 'Papan pegboard 60 cm',
         price: 265000,
         affiliateUrl: shopeeUrl('pegboard organizer meja kerja'),
         shop: 'Shopee',
       },
       {
-        name: 'Arm monitor adjustable',
+        name: 'Lengan monitor 17-27 inci',
         price: 480000,
         affiliateUrl: tokopediaUrl('monitor arm adjustable'),
         shop: 'Tokopedia',
@@ -262,7 +262,7 @@ export const buildGeneratedDesign = (input: {
   const size = sizeFromDimensions(input.dimensions);
   const drawn = size && size.w >= plan.size.w && size.d >= plan.size.d ? size : plan.size;
   const id = `${formatId(input.roomType)}-${formatId(input.dimensions)}-${formatId(input.style)}-${Date.now().toString(36)}`;
-  const label = `${input.dimensions.replace('custom', 'ukuran custom')} m`;
+  const label = `${input.dimensions.replace('custom', 'ukuran sendiri')} m`;
 
   return {
     id,
@@ -273,19 +273,19 @@ export const buildGeneratedDesign = (input: {
     imageUrl: planSvg(planId, { palette: paletteFor(input.style), size: drawn }),
     products: [
       {
-        name: `${input.style} sofa / bed compact`,
+        name: `Sofa-bed ringkas gaya ${input.style}`,
         price: 1890000,
         affiliateUrl: tokopediaUrl(`${input.style.toLowerCase()} compact furniture`),
         shop: 'Tokopedia',
       },
       {
-        name: 'Rak multifungsi hemat tempat',
+        name: 'Rak serbaguna 4 susun',
         price: 430000,
         affiliateUrl: shopeeUrl('rak multifungsi hemat tempat'),
         shop: 'Shopee',
       },
       {
-        name: 'Lampu ambient hangat',
+        name: 'Lampu meja 2700K',
         price: 275000,
         affiliateUrl: tokopediaUrl('lampu ambient hangat minimalis'),
         shop: 'Tokopedia',
