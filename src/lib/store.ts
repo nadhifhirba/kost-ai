@@ -92,7 +92,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Kamar Tidur',
     style: 'Japandi',
     dimensions: '3x3 m',
-    createdAt: '2026-11-18T02:00:00.000Z',
+    createdAt: '2026-12-08T02:00:00.000Z',
     products: [
       {
         name: 'Ranjang platform tatami 120x200',
@@ -119,7 +119,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Ruang Tamu',
     style: 'Industrial',
     dimensions: '3x4 m',
-    createdAt: '2026-11-16T18:00:00.000Z',
+    createdAt: '2026-12-07T11:00:00.000Z',
     products: [
       {
         name: 'Lampu gantung bohlam terbuka',
@@ -146,7 +146,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Dapur Mini',
     style: 'Skandinavia',
     dimensions: '2x3 m',
-    createdAt: '2026-11-12T09:30:00.000Z',
+    createdAt: '2026-12-05T09:30:00.000Z',
     products: [
       {
         name: 'Rak dinding kayu pinus',
@@ -173,7 +173,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Area Kerja',
     style: 'Minimalis',
     dimensions: '2x2 m',
-    createdAt: '2026-11-09T07:45:00.000Z',
+    createdAt: '2026-12-03T07:45:00.000Z',
     products: [
       {
         name: 'Meja tempel dinding compact',
@@ -200,7 +200,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Ruang Tamu',
     style: 'Bohemian',
     dimensions: '3x3 m',
-    createdAt: '2026-11-05T20:10:00.000Z',
+    createdAt: '2026-12-02T13:10:00.000Z',
     products: [
       {
         name: 'Karpet pattern 160x230',
@@ -227,7 +227,7 @@ export const seedDesigns: Design[] = [
     roomType: 'Kamar Mandi',
     style: 'Minimalis',
     dimensions: '2x2 m',
-    createdAt: '2026-11-02T15:00:00.000Z',
+    createdAt: '2026-12-01T08:00:00.000Z',
     products: [
       {
         name: 'Cermin LED bulat',

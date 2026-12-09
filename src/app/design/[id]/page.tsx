@@ -4,106 +4,86 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
+import { Slip } from '@/components/cabinet';
 import { marketplaceSearch, seedDesigns, useDesignStore } from '@/lib/store';
 
-const formatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export default function DesignDetailPage() {
+export default function DesignPage() {
   const params = useParams<{ id: string }>();
   const designs = useDesignStore((state) => state.designs);
   const design = useMemo(
-    () => designs.find((item) => item.id === params.id) ?? seedDesigns.find((item) => item.id === params.id),
+    () => designs.find((d) => d.id === params.id) ?? seedDesigns.find((d) => d.id === params.id),
     [designs, params.id],
   );
 
   if (!design) {
     return (
-      <section className="cabinet on-wood" aria-labelledby="missing-title" style={{ borderLeft: 0, borderRight: 0 }}>
-        <div className="page" style={{ padding: 0 }}>
-          <div className="notice" style={{ paddingBottom: 0 }}>
-            <h1 id="missing-title" className="display h-page">Kait ini kosong</h1>
-            <p className="lead">
-              Desain ini tidak ada di papanmu.
-            </p>
-            <div className="button-row">
-              <Link href="/" className="button">Kembali ke papan kunci</Link>
-            </div>
-          </div>
+      <div className="bench bench--empty">
+        <div className="vacant" aria-hidden="true">
+          <span className="hook__screw" />
+          <span className="redtag">
+            <span className="redtag__cord" />
+            <span className="redtag__body">
+              <span className="key__eyelet" />
+              Kosong
+            </span>
+          </span>
         </div>
-      </section>
+        <div className="vacant__text">
+          <h1 className="slip__title">Kait ini kosong</h1>
+          <p className="slip__lead">Desain ini tidak ada di papanmu.</p>
+          <Link href="/" className="act">
+            Kembali ke papan
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  const total = design.products.reduce((sum, product) => sum + product.price, 0);
+  const total = design.products.reduce((sum, p) => sum + p.price, 0);
+  const numeral = design.dimensions.replace(/\s*m$/, '').replace('x', '×');
 
   return (
-    <section className="cabinet on-wood" aria-labelledby="design-title" style={{ borderLeft: 0, borderRight: 0 }}>
-      <div className="page" style={{ padding: 0 }}>
-        <div className="back-row">
-          <Link href="/" className="back-link">
-            <ArrowLeft size={18} aria-hidden="true" />
-            Kembali ke papan kunci
-          </Link>
-        </div>
+    <div className="bench">
+      <figure className="sheet">
+        <img src={design.imageUrl} alt={`Denah ${design.roomType} ${design.style}, ${design.dimensions}`} width={1200} height={900} />
+      </figure>
 
-        <div className="split">
-          <div className="board-block" style={{ alignContent: 'start' }}>
-            <h1 id="design-title" className="display h-page" style={{ fontSize: 'clamp(2.25rem, 5vw, 4.25rem)' }}>
-              {design.roomType} {design.style}
-            </h1>
-            <p className="label" style={{ color: 'var(--brass-bright)' }}>
-              {design.dimensions}, {design.style}, dibuat {new Date(design.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
+      <Slip numeral={numeral} small={numeral.length > 5}>
+        <Link href="/" className="back">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Kembali ke papan
+        </Link>
+        <h1 className="slip__title">
+          {design.roomType} {design.style}
+        </h1>
+        <p className="slip__lead">Digantung {longDate.format(new Date(design.createdAt))}.</p>
+        <p className="note">{design.prompt}</p>
 
-            <div>
-              <img src={design.imageUrl} alt={`Denah ${design.roomType} ${design.style}`} className="plan-image" />
-              <p className="caption">Denah indikatif dari ukuran dan furnitur yang dipilih, bukan gambar kerja.</p>
-            </div>
-
-            <div>
-              <h2 className="display h-section" style={{ marginBottom: 8 }}>Catatan desain</h2>
-              <p className="prompt">{design.prompt}</p>
-            </div>
-          </div>
-
-          <div>
-            <div className="rail">
-              <h2 className="display h-section rail-label" style={{ color: 'var(--cream)' }}>Produk rekomendasi</h2>
-              <p className="prompt">Tombol toko membuka hasil pencarian.</p>
-              <ul className="products" style={{ marginTop: 16 }}>
-                {design.products.map((product) => {
-                  const tokoUrl = marketplaceSearch('Tokopedia', product.name);
-                  const shopeeUrl = marketplaceSearch('Shopee', product.name);
-                  return (
-                    <li key={product.name}>
-                      <article className="ptag">
-                        <h3 className="ptag__name">{product.name}</h3>
-                        <span className="ptag__price rupiah">{formatter.format(product.price)}</span>
-                        <div className="button-row">
-                          <a className="button" href={tokoUrl} target="_blank" rel="noreferrer">
-                            Tokopedia
-                          </a>
-                          <a className="button button--line" href={shopeeUrl} target="_blank" rel="noreferrer">
-                            Shopee
-                          </a>
-                        </div>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="total">
-              <span className="label" style={{ color: 'var(--cream-dim)' }}>Total estimasi</span>
-              <span className="rupiah">{formatter.format(total)}</span>
-            </div>
-            <p className="fineprint">
-              Harga dicek dari hasil pencarian Desember 2026 dan bisa berubah di toko.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+        <ul className="receipt" aria-label="Daftar belanja">
+          {design.products.map((p) => (
+            <li key={p.name} className="receipt__row receipt__row--shop">
+              <span>{p.name}</span>
+              <span className="figure">{rupiah.format(p.price)}</span>
+              <span className="shops">
+                <a href={marketplaceSearch('Tokopedia', p.name)} target="_blank" rel="noreferrer">
+                  Tokopedia
+                </a>
+                <a href={marketplaceSearch('Shopee', p.name)} target="_blank" rel="noreferrer">
+                  Shopee
+                </a>
+              </span>
+            </li>
+          ))}
+          <li className="receipt__row receipt__row--total">
+            <span>Total estimasi</span>
+            <span className="figure">{rupiah.format(total)}</span>
+          </li>
+        </ul>
+        <p className="fine">Harga dari hasil pencarian 8 Desember 2026, bisa berubah di toko.</p>
+      </Slip>
+    </div>
   );
 }

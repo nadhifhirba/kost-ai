@@ -4,19 +4,16 @@ import GenerateClient from './generate-client';
 
 export const metadata: Metadata = {
   title: 'Buat konsep | Gantungan',
-  description: 'Pratinjau layout ruang kecil dan daftar produk dari pilihan tipe, gaya, warna, dan ukuran kamu.',
+  description: 'Denah berskala dan daftar belanja dari tipe ruangan, gaya, warna, dan ukuran yang kamu pilih.',
 };
 
 export default function GeneratePage() {
   return (
     <Suspense
       fallback={
-        <section className="cabinet on-wood" style={{ borderLeft: 0, borderRight: 0 }}>
-          <div className="page" style={{ padding: 0 }}>
-            <h1 className="display h-page">Menyiapkan pratinjau</h1>
-            <p className="lead" style={{ marginTop: 16 }}>Denah kamarmu sedang digambar.</p>
-          </div>
-        </section>
+        <div className="bench">
+          <h1 className="slip__title">Menggambar denah</h1>
+        </div>
       }
     >
       <GenerateClient />
