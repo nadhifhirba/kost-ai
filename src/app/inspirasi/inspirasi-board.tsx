@@ -26,20 +26,18 @@ type Reference = {
   style: string;
   tones: [string, string, string];
   swatches: { name: string; hex: string }[];
-  suggestions: string[];
 };
 
 const references: Reference[] = [
   {
     short: 'Japandi 3×3',
     title: 'Kamar 3×3 Japandi',
-    summary: 'Kasur rendah di dinding utara, sisa 85 cm di kakinya untuk jalur masuk. Meja lipat 1 m di bawah jendela.',
+    summary: 'Kasur di sisi barat dengan kepala di utara, sisa 85 cm di kakinya untuk jalur masuk. Meja lipat 1 m di bawah jendela.',
     plan: 'tidur',
     room: 'Kamar Tidur',
     style: 'Japandi',
     tones: ['#F5F2ED', '#9CAF88', '#5C4033'],
     swatches: [palette.walnut, palette.sage, palette.linen],
-    suggestions: ['Kasur rendah', 'Meja lipat dinding', 'Lemari tinggi sempit'],
   },
   {
     short: 'Tamu industrial',
@@ -50,7 +48,6 @@ const references: Reference[] = [
     style: 'Industrial',
     tones: ['#E8E3DA', '#7A7268', '#5C4033'],
     swatches: [palette.walnut, palette.clay, palette.stone],
-    suggestions: ['Lampu bohlam', 'Rak besi hitam', 'Pouf kulit sintetis'],
   },
   {
     short: 'Dapur Skandinavia',
@@ -61,7 +58,6 @@ const references: Reference[] = [
     style: 'Skandinavia',
     tones: ['#F5F2ED', '#C4B5A5', '#6E8B5E'],
     swatches: [palette.cream, palette.sage, palette.linen],
-    suggestions: ['Rak kayu pinus', 'Toples bumbu kaca', 'Stiker keramik putih'],
   },
   {
     short: 'Kerja 2×2',
@@ -72,7 +68,6 @@ const references: Reference[] = [
     style: 'Minimalis',
     tones: ['#FFFDF9', '#9CAF88', '#3D2A22'],
     swatches: [palette.stone, palette.walnut, palette.linen],
-    suggestions: ['Meja tempel dinding', 'Pegboard', 'Lengan monitor'],
   },
   {
     short: 'Tidur pastel',
@@ -83,7 +78,6 @@ const references: Reference[] = [
     style: 'Skandinavia',
     tones: ['#F7F1EC', '#C4B5A5', '#C4B5A5'],
     swatches: [palette.clay, palette.linen, palette.cream],
-    suggestions: ['Seprai linen', 'Lampu lantai hangat', 'Rak gantung ringan'],
   },
   {
     short: 'Sudut baca',
@@ -94,7 +88,6 @@ const references: Reference[] = [
     style: 'Minimalis',
     tones: ['#F5F2ED', '#7A7268', '#5C4033'],
     swatches: [palette.walnut, palette.stone, palette.linen],
-    suggestions: ['Kursi tunggal', 'Rak buku ramping', 'Lampu baca'],
   },
   {
     short: 'Rak dinding',
@@ -105,7 +98,6 @@ const references: Reference[] = [
     style: 'Japandi',
     tones: ['#F4EFE6', '#9CAF88', '#5C4033'],
     swatches: [palette.walnut, palette.linen, palette.sage],
-    suggestions: ['Rak gantung 60 cm', 'Siku besi', 'Tanaman gantung'],
   },
   {
     short: 'Mandi ringkas',
@@ -116,13 +108,13 @@ const references: Reference[] = [
     style: 'Minimalis',
     tones: ['#F2F1ED', '#7A7268', '#5C4033'],
     swatches: [palette.stone, palette.linen, palette.cream],
-    suggestions: ['Cermin LED bulat', 'Rak anti karat', 'Keranjang ramping'],
   },
 ];
 
 export default function InspirasiBoard() {
   const [picked, setPicked] = useState(0);
   const ref = references[picked];
+  const legend = planLegend(ref.plan);
   const items = references.map((r, i) => ({ id: String(i), numeral: pad(i + 1), name: r.short }));
   const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=3x3&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
 
@@ -149,17 +141,20 @@ export default function InspirasiBoard() {
           </ul>
         </div>
         <div className="field">
-          <h2 className="field__label">Barang</h2>
-          <ul className="receipt">
-            {ref.suggestions.map((s) => (
-              <li key={s} className="receipt__row">
-                <span>{s}</span>
+          <h2 className="field__label">Barang di denah</h2>
+          <ol className="receipt">
+            {legend.items.map((it) => (
+              <li key={it.n} className="receipt__row">
+                <span className="receipt__name">
+                  <span className="legend__n">{it.n}</span>
+                  {it.label}
+                </span>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
         <Link href={href} className="act">
-          Pakai denah ini
+          Buat denah serupa
           <ArrowRight size={20} aria-hidden="true" />
         </Link>
       </Slip>

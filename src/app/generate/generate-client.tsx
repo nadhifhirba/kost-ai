@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { PlanSheet, Slip } from '@/components/cabinet';
+import { Facts, PlanSheet, Slip } from '@/components/cabinet';
 import { buildGeneratedDesign, colorHex, defaultColor, useDesignStore } from '@/lib/store';
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -34,11 +34,12 @@ export default function GenerateClient() {
   useEffect(() => {
     setProcessing(true);
     setProgress(8);
+    const tick = window.setInterval(() => setProgress((v) => Math.min(92, v + 12)), 200);
     const done = window.setTimeout(() => {
+      window.clearInterval(tick);
       setProcessing(false);
       setProgress(100);
     }, 1800);
-    const tick = window.setInterval(() => setProgress((v) => Math.min(92, v + 12)), 200);
     return () => {
       window.clearTimeout(done);
       window.clearInterval(tick);
@@ -51,8 +52,11 @@ export default function GenerateClient() {
   };
 
   return (
-    <div className="bench">
-      <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} />
+    <div className="bench bench--flip">
+      <div className="stack">
+        <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} linkRows />
+        <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
+      </div>
 
       <Slip>
         <Link href="/" className="back">
@@ -69,22 +73,19 @@ export default function GenerateClient() {
           <span className="chosen__dot" style={{ background: colorHex(input.color) }} aria-hidden="true" />
           Warna aksen: {input.color}
         </p>
-        <div
-          className="meter"
-          role="progressbar"
-          aria-label="Progres menggambar denah"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-        >
-          <span style={{ transform: `scaleX(${progress / 100})` }} />
+        <div className="meter" role="progressbar" aria-label="Progres menggambar denah" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+          <span className="meter__label">
+            {processing ? 'Menggambar denah' : 'Denah selesai'}
+            <span className="figure">{progress}%</span>
+          </span>
+          <span className="meter__track">
+            <span style={{ transform: `scaleX(${progress / 100})` }} />
+          </span>
         </div>
-
-        <p className="note">{generated.prompt}</p>
 
         <ul className="receipt" aria-label="Daftar belanja">
           {generated.products.map((p) => (
-            <li key={p.name} className="receipt__row">
+            <li key={p.name} id={`item-${p.ref}`} className="receipt__row">
               <span className="receipt__name">
                 {linked && p.ref ? <span className="legend__n">{p.ref}</span> : null}
                 {p.name}
@@ -98,10 +99,12 @@ export default function GenerateClient() {
           </li>
         </ul>
 
-        <button type="button" className="act" onClick={save} disabled={processing}>
-          <Check size={20} aria-hidden="true" />
-          {processing ? 'Tunggu denahnya' : 'Gantung di papan'}
-        </button>
+        <div className="act-dock">
+          <button type="button" className="act" onClick={save} disabled={processing}>
+            <Check size={20} aria-hidden="true" />
+            {processing ? 'Tunggu denahnya' : 'Gantung di papan'}
+          </button>
+        </div>
       </Slip>
     </div>
   );

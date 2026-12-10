@@ -2,45 +2,56 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Route } from 'next';
-import { planLegend, type PlanKey } from '@/lib/plan';
+import { planAccentItems, planLegend, type PlanKey } from '@/lib/plan';
 
 const plates = [
-  { href: '/', label: 'Papan' },
-  { href: '/generate', label: 'Konsep' },
+  { href: '/', label: 'Rancang' },
+  { href: '/generate', label: 'Denah' },
   { href: '/inspirasi', label: 'Inspirasi' },
   { href: '/produk', label: 'Produk' },
 ] as const;
+
+function PlateLinks({ className }: { className: string }) {
+  const pathname = usePathname();
+  return (
+    <>
+      {plates.map((plate) => {
+        const active = plate.href === '/' ? pathname === '/' : pathname.startsWith(plate.href);
+        return (
+          <Link key={plate.href} href={plate.href} className={className} aria-current={active ? 'page' : undefined}>
+            {plate.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
 
 export function CabinetHeader() {
   return (
     <header className="header">
       <Link href="/" className="wordmark" aria-label="Gantungan, papan kunci">
-        <svg className="wordmark__hook" viewBox="0 0 28 40" aria-hidden="true">
-          <circle cx="14" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="3" />
-          <path d="M14 13.5v14a6 6 0 0 1-12 0" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="square" />
-          <path d="M14 22h9v5h-9z" fill="currentColor" />
+        <svg className="wordmark__key" viewBox="0 0 40 24" aria-hidden="true">
+          <circle cx="8" cy="12" r="6.5" fill="none" stroke="currentColor" strokeWidth="3.5" />
+          <circle cx="8" cy="12" r="1.8" fill="currentColor" />
+          <path d="M14.5 12H38M30 12v7M35 12v5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="square" />
         </svg>
         Gantungan
       </Link>
+      <nav className="topnav" aria-label="Navigasi utama">
+        <PlateLinks className="topnav__link" />
+      </nav>
     </header>
   );
 }
 
 export function Dock() {
-  const pathname = usePathname();
   return (
-    <nav className="dock" aria-label="Navigasi utama">
-      {plates.map((plate) => {
-        const active = plate.href === '/' ? pathname === '/' : pathname.startsWith(plate.href);
-        return (
-          <Link key={plate.href} href={plate.href} className="dock__plate" aria-current={active ? 'page' : undefined}>
-            {plate.label}
-          </Link>
-        );
-      })}
+    <nav className="dock" aria-label="Navigasi bawah">
+      <PlateLinks className="dock__plate" />
     </nav>
   );
 }
@@ -61,22 +72,17 @@ function KeyFace({ item, chosen }: { item: HookItem; chosen: boolean }) {
         {item.numeral ? <span className="key__num">{item.numeral}</span> : null}
         <span className="key__name">{item.name}</span>
         {item.sub ? <span className="key__sub">{item.sub}</span> : null}
-        {chosen ? (
-          <span className="key__chosen">
-            <Check size={14} strokeWidth={3} aria-hidden="true" />
-            Dipilih
-          </span>
-        ) : null}
+        {chosen ? <Check className="key__check" size={18} strokeWidth={3} aria-hidden="true" /> : null}
       </span>
     </>
   );
 }
 
-export function RedTag({ label }: { label: string }) {
+export function VacantTag({ label }: { label: string }) {
   return (
-    <span className="redtag">
-      <span className="redtag__cord" aria-hidden="true" />
-      <span className="redtag__body">
+    <span className="vacanttag">
+      <span className="vacanttag__cord" aria-hidden="true" />
+      <span className="vacanttag__body">
         <span className="key__eyelet" aria-hidden="true" />
         {label}
       </span>
@@ -106,9 +112,14 @@ export function HookRow({
         return (
           <li key={item.id} className="hook">
             <span className="hook__screw" aria-hidden="true" />
+            {chosen ? <span className="hook__empty" aria-hidden="true" /> : null}
             {hrefFor ? (
               <Link href={hrefFor(item.id)} className="key">
                 <KeyFace item={item} chosen={false} />
+                <span className="key__open">
+                  Buka
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
               </Link>
             ) : (
               <button
@@ -141,7 +152,7 @@ export function Slip({ children, className }: { children: ReactNode; className?:
   );
 }
 
-export function PlanSheet({ drawing, plan, size, busy = false }: { drawing: string; plan: PlanKey; size: { w: number; d: number }; busy?: boolean }) {
+export function PlanSheet({ drawing, plan, size, busy = false, linkRows = false }: { drawing: string; plan: PlanKey; size: { w: number; d: number }; busy?: boolean; linkRows?: boolean }) {
   const legend = planLegend(plan, size);
   return (
     <figure className="sheet" data-drawing={busy ? 'true' : 'false'}>
@@ -154,21 +165,60 @@ export function PlanSheet({ drawing, plan, size, busy = false }: { drawing: stri
         <div className="sheet__key">
           <h2 className="sheet__h">Perabot</h2>
           <ol className="legend">
-            {legend.items.map((item) => (
-              <li key={item.n} className="legend__row">
-                <span className="legend__n">{item.n}</span>
-                <span className="legend__name">{item.short}</span>
-                <span className="legend__dim">
-                  {item.w}×{item.d} cm
-                </span>
-              </li>
-            ))}
+            {legend.items.map((item) => {
+              const inner = (
+                <>
+                  <span className="legend__n">{item.n}</span>
+                  <span className="legend__name">{item.label}</span>
+                </>
+              );
+              return (
+                <li key={item.n} className="legend__row">
+                  {linkRows ? (
+                    <a className="legend__link" href={`#item-${item.n}`}>
+                      {inner}
+                    </a>
+                  ) : (
+                    inner
+                  )}
+                </li>
+              );
+            })}
           </ol>
-          <p className="sheet__fact">Luas lantai {legend.area} m². Garis putus-putus = kotak 1 × 1 m.</p>
+          <p className="sheet__fact">Luas lantai {legend.area} m². Garis putus-putus = kotak 1×1 m.</p>
           <p className="sheet__fact">Denah indikatif, ukur ulang kamarmu sebelum membeli.</p>
         </div>
       </div>
     </figure>
+  );
+}
+
+export function Facts({ plan, size, accentName }: { plan: PlanKey; size: { w: number; d: number }; accentName?: string }) {
+  const legend = planLegend(plan, size);
+  const accent = planAccentItems(plan);
+  return (
+    <div className="facts">
+      <h2 className="field__label">Cek muat</h2>
+      <ul className="facts__list">
+        {legend.facts.map((fact, i) => (
+          <li key={i} className="facts__row">
+            {fact.n ? <span className="legend__n">{fact.n}</span> : <span className="facts__dot" aria-hidden="true" />}
+            <span>
+              {fact.n ? <strong>{legend.items[fact.n - 1].short}. </strong> : null}
+              {fact.text}
+            </span>
+          </li>
+        ))}
+        {accentName && accent.length ? (
+          <li className="facts__row">
+            <span className="facts__dot" aria-hidden="true" />
+            <span>
+              Warna aksen {accentName.toLowerCase()} dipakai di {accent.map((a) => `${a.short.toLowerCase()} (${a.n})`).join(', ')}.
+            </span>
+          </li>
+        ) : null}
+      </ul>
+    </div>
   );
 }
 

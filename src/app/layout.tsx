@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Archivo } from 'next/font/google';
+import { Archivo_Narrow, Big_Shoulders_Stencil } from 'next/font/google';
 import { CabinetHeader, Dock } from '@/components/cabinet';
 import './globals.css';
 
-const archivo = Archivo({
+const text = Archivo_Narrow({
   subsets: ['latin'],
-  axes: ['wdth'],
   variable: '--font-text',
+  display: 'swap',
+});
+
+const display = Big_Shoulders_Stencil({
+  subsets: ['latin'],
+  variable: '--font-display',
   display: 'swap',
 });
 
@@ -24,8 +29,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id">
-      <body className={`${archivo.variable}`}>
+    <html lang="id" className={`${text.variable} ${display.variable}`}>
+      <body>
         <a href="#content" className="skip-link">
           Langsung ke papan
         </a>

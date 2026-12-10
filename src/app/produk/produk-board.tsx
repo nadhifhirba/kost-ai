@@ -26,7 +26,7 @@ export default function ProdukBoard() {
     <div className="bench">
       <section className="board" aria-label="Papan label harga">
         <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Enam perabot" scroll />
-        <p className="board__note">Perabot yang muat di kamar kos. Harga perkiraan per 8 Desember 2026.</p>
+        <p className="board__note">Perabot yang muat di kamar kos. Harga perkiraan per 10 Desember 2026.</p>
       </section>
 
       <Slip>
@@ -35,11 +35,11 @@ export default function ProdukBoard() {
         <p className="slip__price figure">{rupiah.format(p.price)}</p>
         <div className="act-row">
           <a className="act act--line" href={marketplaceSearch('Tokopedia', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Tokopedia`}>
-            Cari di Tokopedia
+            Cari {p.name} di Tokopedia
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
           <a className="act act--line" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Shopee`}>
-            Cari di Shopee
+            Cari {p.name} di Shopee
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>

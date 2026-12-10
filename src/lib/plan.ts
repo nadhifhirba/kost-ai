@@ -22,6 +22,7 @@ export type PlanSpec = {
   windows: Opening[];
   items: PlanItem[];
   notes: string[];
+  facts: { n?: number; text: string }[];
 };
 
 const INK = '#2A0F09';
@@ -32,14 +33,14 @@ const CREAM = '#FBF8F6';
 const esc = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const meters = (value: number) => value.toFixed(1).replace('.', ',');
+const meters = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ','));
 
 const mm = (value: number) => `${Math.round(value * 100)}`;
 
 const toneOf = (tone: Tone | undefined, accent: string) => {
   switch (tone) {
     case 'wood':
-      return { fill: '#4A1F14', ink: CREAM };
+      return { fill: '#B8946A', ink: INK };
     case 'brass':
       return { fill: BRASS, ink: INK };
     case 'red':
@@ -61,12 +62,19 @@ export const PLANS = {
     items: [
       { short: 'Kasur', label: 'Kasur 120×200', w: 1.2, d: 2, x: 0.15, y: 0.15, tone: 'wood' },
       { short: 'Lemari', label: 'Lemari 60×180', w: 0.6, d: 1.8, x: 0.15, y: 0.9, anchor: 'ne', tone: 'brass' },
-      { short: 'Meja', label: 'Meja 100×45', w: 1, d: 0.45, x: 1.45, y: 0.15, tone: 'accent' },
+      { short: 'Meja lipat', label: 'Meja lipat 100×45', w: 1, d: 0.45, x: 1.45, y: 0.15, tone: 'accent' },
       { short: 'Nakas', label: 'Nakas 40×40', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'sw', tone: 'line' },
     ],
     notes: [
       'Kasur 120×200 rapat ke dinding barat, kepala di utara, dan menyisakan 85 cm di kaki kasur untuk jalur ke pintu.',
       'Lemari 60 cm di dinding timur, meja 1 m di bawah jendela, nakas di sudut barat daya.',
+    ],
+    facts: [
+      { n: 1, text: 'Di sisi barat, kepala di utara. Kaki kasur menyisakan 85 cm ke pintu.' },
+      { n: 2, text: 'Sisi timur, 90 cm dari kasur. Pintu lemari membuka 30 cm, jadi jalur tersisa 60 cm.' },
+      { n: 3, text: 'Di bawah jendela utara, lebar 100 cm. Dilipat saat tidak dipakai.' },
+      { n: 4, text: 'Sudut barat daya, di luar ayunan pintu 80 cm.' },
+      {  text: 'Pintu membuka ke dalam dan tidak menyentuh kasur atau nakas.' },
     ],
   },
   tamu: {
@@ -84,6 +92,12 @@ export const PLANS = {
       'Sofa 200 cm menghadap timur supaya sisa 1,3 m di tengah jadi jalur jalan yang lega.',
       'Rak TV rendah di dinding timur, tanaman di sudut dekat jendela utara.',
     ],
+    facts: [
+      { n: 1, text: 'Menghadap timur ke rak TV. Sisa sekitar 1,3 m di tengah jadi jalur jalan.' },
+      { n: 2, text: 'Di depan sofa, 80×50 cm.' },
+      { n: 3, text: 'Dinding timur, rendah dan sempit.' },
+      { n: 4, text: 'Sudut dekat jendela utara.' },
+    ],
   },
   dapur: {
     room: 'Dapur mini',
@@ -100,6 +114,12 @@ export const PLANS = {
       'Meja masak 180 cm menyusur dinding utara, di bawah jendela supaya asap keluar.',
       'Kulkas di sudut tenggara, rak bumbu di dinding timur, wastafel di barat.',
     ],
+    facts: [
+      { n: 1, text: 'Menyusur dinding utara di bawah jendela supaya asap keluar.' },
+      { n: 2, text: 'Sudut tenggara, 60×65 cm.' },
+      { n: 3, text: 'Dinding timur, 30×60 cm.' },
+      { n: 4, text: 'Dinding barat, 60×45 cm.' },
+    ],
   },
   kerja: {
     room: 'Area kerja',
@@ -114,6 +134,11 @@ export const PLANS = {
     notes: [
       'Meja 120 cm menempel dinding jendela, kursi ditarik 35 cm dari meja supaya bisa berdiri.',
       'Rak 80 cm di dinding timur untuk berkas dan printer kecil.',
+    ],
+    facts: [
+      { n: 1, text: 'Menempel dinding jendela, lebar 120 cm.' },
+      { n: 2, text: 'Ditarik 35 cm dari meja supaya bisa berdiri.' },
+      { n: 3, text: 'Dinding timur, 40×80 cm untuk berkas dan printer kecil.' },
     ],
   },
   mandi: {
@@ -130,6 +155,12 @@ export const PLANS = {
       'Shower 90×90 di sudut timur laut, toilet di dinding barat, wastafel di dekat pintu.',
       'Sisa 60 cm di depan pintu dibiarkan kosong supaya tidak ada yang menghalangi masuk.',
     ],
+    facts: [
+      { n: 1, text: 'Sudut timur laut, 90×90 cm.' },
+      { n: 2, text: 'Dinding barat, 40×65 cm.' },
+      { n: 3, text: 'Sudut barat laut, 50×40 cm.' },
+      {  text: 'Sisa 60 cm di depan pintu dibiarkan kosong.' },
+    ],
   },
   'tidur-pastel': {
     room: 'Kamar tidur',
@@ -144,6 +175,11 @@ export const PLANS = {
     notes: [
       'Kasur 120×200 di dinding utara, rak gantung 60 cm sejajar kepala kasur di dinding timur.',
       'Lampu lantai di sudut tenggara, jendela utara tetap terbuka penuh.',
+    ],
+    facts: [
+      { n: 1, text: 'Dinding utara, 120×200 cm.' },
+      { n: 2, text: 'Dinding timur, sejajar kepala kasur.' },
+      { n: 3, text: 'Sudut tenggara. Jendela utara tetap terbuka penuh.' },
     ],
   },
   baca: {
@@ -160,6 +196,11 @@ export const PLANS = {
       'Kursi 70 cm ditempatkan 60 cm dari rak buku supaya kaki tetap bisa diluruskan.',
       'Rak buku 110 cm di dinding barat, lampu baca di sudut timur laut dekat jendela.',
     ],
+    facts: [
+      { n: 1, text: 'Diletakkan 60 cm dari rak buku supaya kaki bisa diluruskan.' },
+      { n: 2, text: 'Dinding barat, tinggi 110 cm.' },
+      { n: 3, text: 'Sudut timur laut dekat jendela.' },
+    ],
   },
   rak: {
     room: 'Rak dinding',
@@ -174,6 +215,11 @@ export const PLANS = {
     notes: [
       'Rak gantung 2 m memenuhi dinding utara, menyisakan 1,1 m lantai bebas di bawahnya.',
       'Meja lipat 45 cm di dinding timur, tanaman di sudut barat daya dekat pintu.',
+    ],
+    facts: [
+      { n: 1, text: 'Memenuhi dinding utara, menyisakan 1,1 m lantai bebas di bawahnya.' },
+      { n: 2, text: 'Dinding timur, dibuka saat perlu.' },
+      { n: 3, text: 'Sudut barat daya dekat pintu.' },
     ],
   },
 } satisfies Record<string, PlanSpec>;
@@ -206,18 +252,22 @@ const spans = (length: number, holes: Span[]): Span[] => {
   return out;
 };
 
-export type PlanLegendItem = { n: number; short: string; w: number; d: number };
+export type PlanLegendItem = { n: number; short: string; label: string; w: number; d: number };
 
 export const planLegend = (key: PlanKey, size?: { w: number; d: number }) => {
   const spec = resolvePlan(key, size);
   return {
     room: spec.room,
     size: spec.size,
-    area: (spec.size.w * spec.size.d).toFixed(1).replace('.', ','),
+    area: meters(Number((spec.size.w * spec.size.d).toFixed(1))),
     title: `${spec.room} ${meters(spec.size.w)}×${meters(spec.size.d)} m`,
-    items: spec.items.map((item, index): PlanLegendItem => ({ n: index + 1, short: item.short, w: Math.round(item.w * 100), d: Math.round(item.d * 100) })),
+    facts: spec.facts,
+    items: spec.items.map((item, index): PlanLegendItem => ({ n: index + 1, short: item.short, label: item.label, w: Math.round(item.w * 100), d: Math.round(item.d * 100) })),
   };
 };
+
+export const planAccentItems = (key: PlanKey) =>
+  PLANS[key].items.flatMap((item, index) => (item.tone === 'accent' ? [{ n: index + 1, short: item.short }] : []));
 
 export function planSvg(
   key: PlanKey,
@@ -361,7 +411,7 @@ export function planSvg(
   parts.push(
     `<path d="M${ox.toFixed(1)},${dimY.toFixed(1)}H${(ox + planW).toFixed(1)}" stroke="${INK}" stroke-width="2"/>`,
     `<path d="M${ox.toFixed(1)},${(dimY - tick).toFixed(1)}v${tick * 2}M${(ox + planW).toFixed(1)},${(dimY - tick).toFixed(1)}v${tick * 2}" stroke="${INK}" stroke-width="2.5"/>`,
-    `<text x="${(ox + planW / 2).toFixed(1)}" y="${(dimY + 38).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">lebar ${meters(spec.size.w)} m</text>`,
+    `<text x="${(ox + planW / 2).toFixed(1)}" y="${(dimY + 38).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="600" fill="${INK}">lebar ${meters(spec.size.w)} m</text>`,
   );
 
   const dimX = ox - wall - 24;
@@ -369,8 +419,8 @@ export function planSvg(
   parts.push(
     `<path d="M${dimX.toFixed(1)},${oy.toFixed(1)}V${(oy + planH).toFixed(1)}" stroke="${INK}" stroke-width="2"/>`,
     `<path d="M${(dimX - tick).toFixed(1)},${oy.toFixed(1)}h${tick * 2}M${(dimX - tick).toFixed(1)},${(oy + planH).toFixed(1)}h${tick * 2}" stroke="${INK}" stroke-width="2.5"/>`,
-    `<text x="${(dimX - 14).toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(dimX - 14).toFixed(1)} ${midY.toFixed(1)})" font-size="30" font-weight="700" fill="${INK}">panjang ${meters(spec.size.d)} m</text>`,
+    `<text x="${(dimX - 14).toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(dimX - 14).toFixed(1)} ${midY.toFixed(1)})" font-size="30" font-weight="600" fill="${INK}">panjang ${meters(spec.size.d)} m</text>`,
   );
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-text),'Arial Narrow',sans-serif" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-text),'Archivo Narrow','Arial Narrow',sans-serif" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${parts.join('')}</svg>`;
 }
