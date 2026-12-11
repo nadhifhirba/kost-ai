@@ -63,7 +63,7 @@ const floors: Record<string, string> = {
   Modern: '#FFFDF9',
 };
 
-const floorFor = (style: string) => floors[style] ?? floors.Minimalis;
+export const floorFor = (style: string) => floors[style] ?? floors.Minimalis;
 
 const paletteNote: Record<string, string> = {
   Minimalis: 'dua warna netral tanpa ornamen, garis sambungan dibiarkan terlihat.',

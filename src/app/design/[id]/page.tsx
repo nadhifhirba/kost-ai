@@ -70,7 +70,7 @@ export default function DesignPage() {
             rows={design.products.map((p) => ({
               n: p.ref ?? 0,
               name: p.name,
-              img: p.img ?? '/products/meja.webp',
+              img: p.img ?? '/products/meja.svg',
               color: p.color ?? '#E7BBA6',
               shop: p.shop,
               price: p.price,
@@ -79,33 +79,34 @@ export default function DesignPage() {
               linkLabel: `Cari ${p.name} di ${p.shop}`,
             }))}
           />
-          <TotalBar label="Total perkiraan" total={total}>
-            {confirming ? null : (
-              <button type="button" className="cta cta--line" onClick={() => setConfirming(true)}>
-                <Trash2 size={18} aria-hidden="true" />
-                Hapus denah ini
-              </button>
-            )}
-          </TotalBar>
+          <TotalBar label="Total perkiraan" total={total} />
           <p className="fine">Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana.</p>
-          {confirming ? (
-            <div className="confirm" role="alertdialog" aria-labelledby="confirm-title">
-              <p id="confirm-title" className="confirm__text">
-                Hapus {design.roomType} {design.style} dari daftar tersimpan? Denah dan daftar belanjanya ikut hilang.
-              </p>
-              <div className="confirm__row">
-                <button type="button" className="cta cta--clay" onClick={release}>
-                  <Trash2 size={18} aria-hidden="true" />
-                  Ya, hapus
-                </button>
-                <button type="button" className="cta cta--line" onClick={() => setConfirming(false)}>
-                  Batal
-                </button>
-              </div>
-            </div>
-          ) : null}
         </div>
       </div>
+
+      <section className="remove" aria-label="Hapus denah">
+        {confirming ? (
+          <div className="confirm" role="alertdialog" aria-labelledby="confirm-title">
+            <p id="confirm-title" className="confirm__text">
+              Hapus {design.roomType} {design.style} dari daftar tersimpan? Denah dan daftar belanjanya ikut hilang.
+            </p>
+            <div className="confirm__row">
+              <button type="button" className="cta cta--clay" onClick={release}>
+                <Trash2 size={18} aria-hidden="true" />
+                Ya, hapus
+              </button>
+              <button type="button" className="cta cta--line" onClick={() => setConfirming(false)}>
+                Batal
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="cta cta--line" onClick={() => setConfirming(true)}>
+            <Trash2 size={18} aria-hidden="true" />
+            Hapus denah ini
+          </button>
+        )}
+      </section>
     </>
   );
 }

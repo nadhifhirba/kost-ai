@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { ArrowRight, Check } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemList, PlanSheet, TotalBar, rupiah } from '@/components/shell';
 import { planLegend, planSvg, tileColor } from '@/lib/plan';
 import { colors, defaultColor, minSize, planForRoom, productsFor, useDesignStore } from '@/lib/store';
@@ -53,8 +53,19 @@ export default function HomePage() {
   const [customD, setCustomD] = useState('3');
   const [style, setStyle] = useState<string>('Japandi');
   const [color, setColor] = useState<string>(defaultColor);
+  const [rest, setRest] = useState(false);
+  const colorRow = useRef<HTMLFieldSetElement>(null);
+
+  useEffect(() => {
+    const row = colorRow.current;
+    if (!row) return;
+    const watch = new IntersectionObserver(([entry]) => setRest(entry.isIntersecting));
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, []);
 
   const need = minSize(room);
+  const tooSmall = presets.filter((p) => p.w < need.w || p.d < need.d).map((p) => p.label);
   const planKey = planForRoom(room);
 
   const takeRoom = (next: string) => {
@@ -94,7 +105,7 @@ export default function HomePage() {
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
         </div>
 
-        <div className="pick" role="group" aria-label="Pilihan kamar">
+        <div className="pick" role="group" aria-label="Pilihan kamar" data-rest={rest ? 'true' : 'false'}>
           <fieldset className="pick__row">
             <legend className="pick__label">Ruangan</legend>
             <div className="chips">
@@ -112,7 +123,7 @@ export default function HomePage() {
               {presets.map((s) => {
                 const small = s.w < need.w || s.d < need.d;
                 return (
-                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} disabled={small} title={small ? `${room} butuh minimal ${need.w}×${need.d} m` : undefined} onClick={() => setSize(s.id)}>
+                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} disabled={small} aria-describedby={small ? 'size-hint' : undefined} onClick={() => setSize(s.id)}>
                     {s.label}
                   </button>
                 );
@@ -121,6 +132,11 @@ export default function HomePage() {
                 Ukuran lain
               </button>
             </div>
+            {tooSmall.length ? (
+              <p id="size-hint" className="pick__hint">
+                {tooSmall.length > 1 ? `${tooSmall.slice(0, -1).join(', ')} dan ${tooSmall[tooSmall.length - 1]}` : tooSmall[0]} terlalu kecil untuk {room.toLowerCase()}, perabotnya butuh minimal {need.w}×{need.d} m.
+              </p>
+            ) : null}
             {custom ? (
               <div className="dims">
                 <label className="dims__field">
@@ -152,7 +168,7 @@ export default function HomePage() {
             </div>
           </fieldset>
 
-          <fieldset className="pick__row">
+          <fieldset className="pick__row" ref={colorRow}>
             <legend className="pick__label">Warna aksen</legend>
             <div className="dots">
               {colors.map((c) => (
@@ -197,7 +213,7 @@ export default function HomePage() {
             rows={products.map((p) => ({
               n: p.ref ?? 0,
               name: p.name,
-              img: p.img ?? '/products/meja.webp',
+              img: p.img ?? '/products/meja.svg',
               color: p.color ?? tileColor(0),
               shop: p.shop,
               price: p.price,

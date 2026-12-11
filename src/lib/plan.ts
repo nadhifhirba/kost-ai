@@ -49,7 +49,7 @@ const IMAGES: Record<string, string> = {
   'rak:Rak gantung': 'rak-gantung', 'rak:Meja lipat': 'meja', 'rak:Tanaman': 'tanaman',
 };
 
-export const imageFor = (key: string, short: string) => `/products/${IMAGES[`${key}:${short}`] ?? 'meja'}.webp`;
+export const imageFor = (key: string, short: string) => `/products/${IMAGES[`${key}:${short}`] ?? 'meja'}.svg`;
 
 export const PLANS = {
   tidur: {
@@ -267,9 +267,16 @@ export const planLegend = (key: PlanKey, size?: { w: number; d: number }) => {
 export const planAccentItems = (key: PlanKey) =>
   PLANS[key].items.flatMap((item, index) => (item.tone === 'accent' ? [{ n: index + 1, short: item.short }] : []));
 
+export const planSteps = (key: PlanKey) => [
+  'Menggambar dinding',
+  'Menaruh pintu dan jendela',
+  ...PLANS[key].items.map((item) => `Menaruh ${item.short.toLowerCase()}`),
+  'Menulis ukuran',
+];
+
 export function planSvg(
   key: PlanKey,
-  options: { floor?: string; accent?: string; size?: { w: number; d: number } } = {},
+  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number } = {},
 ): string {
   const spec = resolvePlan(key, options.size);
   const accent = options.accent ?? '#C8B8A8';
@@ -284,7 +291,14 @@ export function planSvg(
   const sheetW = Math.round(ox + planW + wall + 64);
   const sheetH = Math.round(oy + planH + wall + 112);
   const f = (v: number) => v.toFixed(1);
-  const parts: string[] = [];
+  const upto = options.upto ?? Infinity;
+  const layers: string[][] = [];
+  let parts: string[] = [];
+  const layer = () => {
+    parts = [];
+    layers.push(parts);
+  };
+  layer();
 
   parts.push(`<rect x="${ox}" y="${oy}" width="${f(planW)}" height="${f(planH)}" fill="${floor}"/>`);
 
@@ -295,6 +309,7 @@ export function planSvg(
     parts.push(`<path d="${grid.join('')}" stroke="${INK}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="3 7" fill="none"/>`);
   }
 
+  layer();
   const wallPath: string[] = [];
   const openings = [spec.door, ...spec.windows];
   const wallSpans = (side: Wall, length: number) =>
@@ -320,6 +335,7 @@ export function planSvg(
     }
   }
   parts.push(`<path d="${wallPath.join('')}" fill="${INK}"/>`);
+  layer();
 
   for (const opening of spec.windows) {
     const a = opening.at * scale;
@@ -381,6 +397,7 @@ export function planSvg(
   );
 
   spec.items.forEach((item, index) => {
+    layer();
     const x = ox + item.rx * scale;
     const y = oy + item.ry * scale;
     const w = item.w * scale;
@@ -396,6 +413,7 @@ export function planSvg(
     );
   });
 
+  layer();
   const tick = 10;
   const slash = (px: number, py: number) => `M${f(px - 6)},${f(py + 6)}L${f(px + 6)},${f(py - 6)}`;
   const dimY = oy + planH + wall + 30;
@@ -419,5 +437,8 @@ export function planSvg(
     `<text x="${f(nx)}" y="${f(oy - 10)}" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">U</text>`,
   );
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-mono),'IBM Plex Mono',ui-monospace,monospace" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-mono),'IBM Plex Mono',ui-monospace,monospace" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${layers
+    .slice(0, upto + 1)
+    .map((group, i) => (i === upto && upto < layers.length - 1 ? `<g class="plan-new">${group.join('')}</g>` : group.join('')))
+    .join('')}</svg>`;
 }

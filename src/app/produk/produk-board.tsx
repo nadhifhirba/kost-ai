@@ -26,7 +26,7 @@ export default function ProdukBoard() {
       <ul className="grid">
         {products.map((p) => (
           <li key={p.name} className="product">
-            <Tile src={`/products/${p.img}.webp`} color={p.color} alt={p.name} size="lg" />
+            <Tile src={`/products/${p.img}.svg`} color={p.color} alt={p.name} size="lg" />
             <div className="product__body">
               <h2 className="product__name">{p.name}</h2>
               <p className="product__note">{p.note}</p>

@@ -295,6 +295,12 @@ button {
   grid-column: 2;
 }
 
+.pick__hint {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--mute);
+}
+
 .pick__reason {
   font-size: 14px;
   color: var(--clay-deep);
@@ -308,7 +314,7 @@ button {
 }
 
 .chips--wrap {
-  margin: 0 0 24px;
+  margin: 24px 0;
 }
 
 .chip {
@@ -324,7 +330,7 @@ button {
   transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease);
 }
 
-.chip:hover:not(:disabled) {
+.chip:hover:not(:disabled):not([aria-pressed="true"]) {
   background: var(--ink-10);
 }
 
@@ -599,18 +605,16 @@ button {
   height: auto;
 }
 
-.sheet[data-drawing="true"] .sheet__plan svg {
-  animation: drawin 1500ms var(--ease) both;
+.sheet__plan .plan-new {
+  animation: planin 260ms var(--ease) both;
 }
 
-@keyframes drawin {
+@keyframes planin {
   from {
     opacity: 0;
-    clip-path: inset(0 100% 0 0);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -1001,6 +1005,21 @@ button {
 
 /* confirm */
 
+.remove {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 2px dashed var(--ink-30);
+}
+
+.remove > .cta--line {
+  color: var(--clay-deep);
+}
+
+.remove .confirm {
+  margin-top: 0;
+  max-width: 560px;
+}
+
 .confirm {
   margin-top: 16px;
   padding: 20px 24px;
@@ -1139,8 +1158,13 @@ button {
 
   .pick__row > .chips,
   .pick__row > .dots,
-  .pick__row > .dims {
+  .pick__row > .dims,
+  .pick__hint {
     grid-column: 1;
+  }
+
+  .pick[data-rest="true"] .make {
+    position: static;
   }
 
   .split {

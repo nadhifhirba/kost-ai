@@ -5,14 +5,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
-import { buildGeneratedDesign, colorHex, defaultColor, useDesignStore } from '@/lib/store';
+import { planSteps, planSvg } from '@/lib/plan';
+import { buildGeneratedDesign, colorHex, defaultColor, floorFor, useDesignStore } from '@/lib/store';
 
 export default function GenerateClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const addDesign = useDesignStore((state) => state.addDesign);
-  const [processing, setProcessing] = useState(true);
-  const [progress, setProgress] = useState(8);
+  const [step, setStep] = useState(0);
 
   const queryKey = searchParams.toString();
   const input = useMemo(
@@ -27,21 +27,27 @@ export default function GenerateClient() {
 
   const generated = useMemo(() => buildGeneratedDesign(input), [queryKey]);
   const total = generated.products.reduce((sum, p) => sum + p.price, 0);
+  const steps = useMemo(() => planSteps(generated.plan), [generated.plan]);
+  const processing = step < steps.length;
+  const progress = Math.round((step / steps.length) * 100);
+  const drawing = useMemo(
+    () =>
+      processing
+        ? planSvg(generated.plan, { floor: floorFor(input.style), accent: colorHex(input.color), size: generated.planSize, upto: step })
+        : generated.drawing,
+    [generated, input.style, input.color, processing, step],
+  );
 
   useEffect(() => {
-    setProcessing(true);
-    setProgress(8);
-    const tick = window.setInterval(() => setProgress((v) => Math.min(92, v + 12)), 200);
-    const done = window.setTimeout(() => {
-      window.clearInterval(tick);
-      setProcessing(false);
-      setProgress(100);
-    }, 1800);
-    return () => {
-      window.clearTimeout(done);
-      window.clearInterval(tick);
-    };
-  }, [generated.id]);
+    setStep(0);
+    const tick = window.setInterval(() => {
+      setStep((v) => {
+        if (v + 1 >= steps.length) window.clearInterval(tick);
+        return Math.min(steps.length, v + 1);
+      });
+    }, 280);
+    return () => window.clearInterval(tick);
+  }, [generated.id, steps.length]);
 
   const save = () => {
     addDesign(generated);
@@ -65,7 +71,7 @@ export default function GenerateClient() {
         </div>
         <div className="meter" role="progressbar" aria-label="Progres menggambar denah" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
           <span className="meter__label">
-            {processing ? 'Menggambar denah' : 'Denah selesai'}
+            {processing ? steps[step] : 'Denah selesai'}
             <span className="mono">{progress}%</span>
           </span>
           <span className="meter__track">
@@ -76,7 +82,7 @@ export default function GenerateClient() {
 
       <div className="split">
         <div className="split__plan">
-          <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
+          <PlanSheet drawing={drawing} plan={generated.plan} size={generated.planSize} busy={processing} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
           <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
         </div>
         <div className="split__list">
@@ -88,7 +94,7 @@ export default function GenerateClient() {
             rows={generated.products.map((p) => ({
               n: p.ref ?? 0,
               name: p.name,
-              img: p.img ?? '/products/meja.webp',
+              img: p.img ?? '/products/meja.svg',
               color: p.color ?? '#E7BBA6',
               shop: p.shop,
               price: p.price,
