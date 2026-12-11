@@ -1,46 +1,45 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Archivo_Narrow, Big_Shoulders_Stencil } from 'next/font/google';
-import { CabinetHeader, Dock } from '@/components/cabinet';
+import { IBM_Plex_Mono, M_PLUS_Rounded_1c } from 'next/font/google';
+import { SiteHeader } from '@/components/shell';
 import './globals.css';
 
-const text = Archivo_Narrow({
+const text = M_PLUS_Rounded_1c({
   subsets: ['latin'],
+  weight: ['400', '500', '700', '800'],
   variable: '--font-text',
   display: 'swap',
 });
 
-const display = Big_Shoulders_Stencil({
+const mono = IBM_Plex_Mono({
   subsets: ['latin'],
-  variable: '--font-display',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Gantungan: konsep interior kamar kos',
-  description: 'Ambil kunci ruangan, pilih gaya, warna, dan ukuran. Dapat denah berskala dan daftar belanja yang muat di kamar kos.',
+  title: 'Betah: isi kamar kosmu',
+  description: 'Pilih ukuran, gaya, dan warna. Betah menata perabot di denah berskala dan menghitung belanjaannya dari Tokopedia dan Shopee.',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#4a1f14',
+  themeColor: '#F4EEE1',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${text.variable} ${display.variable}`}>
+    <html lang="id" className={`${text.variable} ${mono.variable}`}>
       <body>
         <a href="#content" className="skip-link">
-          Langsung ke papan
+          Langsung ke isi halaman
         </a>
-        <div className="cabinet">
-          <CabinetHeader />
-          <main id="content" tabIndex={-1} className="cabinet__body">
-            {children}
-          </main>
-          <Dock />
-        </div>
+        <SiteHeader />
+        <main id="content" tabIndex={-1} className="page">
+          {children}
+        </main>
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
   "name": "kost-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Kost.AI - AI interior design for small spaces",
+  "description": "Betah: room planner for small kos rooms",
   "type": "module",
   "scripts": {
     "dev": "next dev",

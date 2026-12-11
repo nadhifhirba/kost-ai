@@ -4,12 +4,14 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { ArrowRight, Check } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { HookRow, Slip, pad } from '@/components/cabinet';
-import { planSvg } from '@/lib/plan';
-import { colors, defaultColor, minSize, planForRoom, useDesignStore } from '@/lib/store';
+import { ItemList, PlanSheet, TotalBar, rupiah } from '@/components/shell';
+import { planLegend, planSvg, tileColor } from '@/lib/plan';
+import { colors, defaultColor, minSize, planForRoom, productsFor, useDesignStore } from '@/lib/store';
 
 const rooms = ['Kamar Tidur', 'Ruang Tamu', 'Dapur Mini', 'Kamar Mandi', 'Area Kerja'] as const;
 const presets = [
+  { id: '2x2', label: '2×2 m', w: 2, d: 2 },
+  { id: '2x3', label: '2×3 m', w: 2, d: 3 },
   { id: '3x3', label: '3×3 m', w: 3, d: 3 },
   { id: '3x4', label: '3×4 m', w: 3, d: 4 },
   { id: '4x4', label: '4×4 m', w: 4, d: 4 },
@@ -17,11 +19,11 @@ const presets = [
 const styles = ['Minimalis', 'Japandi', 'Industrial', 'Skandinavia', 'Bohemia', 'Modern'] as const;
 const floors: Record<string, string> = {
   Minimalis: '#FFFDF9',
-  Japandi: '#F5F2ED',
-  Industrial: '#E8E3DA',
-  Skandinavia: '#F5F2ED',
-  Bohemia: '#E8E3DA',
-  Modern: '#FFFDF9',
+  Japandi: '#FBF6EA',
+  Industrial: '#ECE8E0',
+  Skandinavia: '#F7F4EC',
+  Bohemia: '#F6EBDD',
+  Modern: '#FFFFFF',
 };
 
 const shortDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
@@ -43,7 +45,7 @@ const check = (raw: string, label: string, floor: number): Checked => {
   return { value: n };
 };
 
-export default function BoardPage() {
+export default function HomePage() {
   const designs = useDesignStore((s) => s.designs);
   const [room, setRoom] = useState<string>('Kamar Tidur');
   const [size, setSize] = useState<string>('3x3');
@@ -71,125 +73,176 @@ export default function BoardPage() {
   const custom = size === 'custom';
   const valid = custom ? w.value !== undefined && d.value !== undefined : true;
   const chosen = custom ? { w: w.value ?? need.w, d: d.value ?? need.d } : { w: preset?.w ?? need.w, d: preset?.d ?? need.d };
-  const reason = !valid ? 'Perbaiki ukuran dulu untuk membuat denah.' : '';
-
-  const roomItems = rooms.map((name, i) => ({ id: name, numeral: pad(i + 1), name }));
-  const savedItems = designs.slice(0, 6).map((x) => ({
-    id: x.id,
-    name: x.style,
-    sub: `${x.roomType}\n${x.dimensions}\n${shortDate.format(new Date(x.createdAt))}`,
-  }));
+  const accent = colors.find((c) => c.name === color);
   const href = `/generate?room=${encodeURIComponent(room)}&dim=${chosen.w}x${chosen.d}&style=${encodeURIComponent(style)}&color=${encodeURIComponent(color)}` as Route;
-  const preview = useMemo(
-    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: colors.find((c) => c.name === color)?.hex, size: chosen }),
-    [planKey, style, color, chosen.w, chosen.d],
+
+  const drawing = useMemo(
+    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen }),
+    [planKey, style, accent?.hex, chosen.w, chosen.d],
   );
+  const products = useMemo(() => productsFor(planKey), [planKey]);
+  const total = products.reduce((sum, p) => sum + p.price, 0);
+  const label = planLegend(planKey, chosen).title;
 
   return (
-    <div className="bench bench--home">
-      <section className="board board--rooms" aria-label="Pilih ruangan">
-        <HookRow items={roomItems} takenId={room} onTake={takeRoom} label="Kunci ruangan" scroll />
-      </section>
+    <>
+      <section className="hero" aria-labelledby="judul">
+        <div className="hero__copy">
+          <h1 id="judul" className="h1">
+            Kamar kos kecil, isinya pas.
+          </h1>
+          <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
+        </div>
 
-      <Slip className="hang--span">
-        <h1 className="slip__title">Rancang kamarmu</h1>
-
-        <fieldset className="field">
-          <legend className="field__label">Gaya</legend>
-          <div className="blanks">
-            {styles.map((s) => (
-              <button key={s} type="button" className="blank" aria-pressed={style === s} onClick={() => setStyle(s)}>
-                {style === s ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : null}
-                {s}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="field">
-          <legend className="field__label">Warna aksen perabot</legend>
-          <div className="caps">
-            {colors.map((c) => (
-              <button key={c.name} type="button" className="cap" aria-pressed={color === c.name} onClick={() => setColor(c.name)}>
-                <span className="cap__dot" style={{ background: c.hex }} aria-hidden="true">
-                  {color === c.name ? <Check size={18} strokeWidth={3} /> : null}
-                </span>
-                <span className="cap__name">{c.name}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="field">
-          <legend className="field__label">Ukuran</legend>
-          <div className="blanks blanks--size">
-            {presets.map((s) => {
-              const small = s.w < need.w || s.d < need.d;
-              return (
-                <button key={s.id} type="button" className="blank" aria-pressed={size === s.id} disabled={small} title={small ? `${room} butuh minimal ${need.w}×${need.d} m` : undefined} onClick={() => setSize(s.id)}>
-                  {size === s.id ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : null}
-                  {s.label}
+        <div className="pick" role="group" aria-label="Pilihan kamar">
+          <fieldset className="pick__row">
+            <legend className="pick__label">Ruangan</legend>
+            <div className="chips">
+              {rooms.map((r) => (
+                <button key={r} type="button" className="chip" aria-pressed={room === r} onClick={() => takeRoom(r)}>
+                  {r}
                 </button>
-              );
-            })}
-            <button type="button" className="blank" aria-pressed={custom} onClick={() => setSize('custom')}>
-              {custom ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : null}
-              Ukuran lain
-            </button>
-          </div>
-          {custom ? (
-            <div className="dims">
-              <label className="dims__field">
-                Lebar (m)
-                <input type="text" inputMode="numeric" placeholder="2 sampai 6" value={customW} aria-invalid={w.error ? true : undefined} aria-describedby="err-w" onChange={(e) => setCustomW(e.target.value)} />
-                <span id="err-w" className="dims__error" role={w.error ? 'alert' : undefined}>
-                  {w.error ?? ''}
-                </span>
-              </label>
-              <label className="dims__field">
-                Panjang (m)
-                <input type="text" inputMode="numeric" placeholder="2 sampai 6" value={customD} aria-invalid={d.error ? true : undefined} aria-describedby="err-d" onChange={(e) => setCustomD(e.target.value)} />
-                <span id="err-d" className="dims__error" role={d.error ? 'alert' : undefined}>
-                  {d.error ?? ''}
-                </span>
-              </label>
+              ))}
             </div>
-          ) : null}
-        </fieldset>
+          </fieldset>
 
-        <div className="act-dock">
+          <fieldset className="pick__row">
+            <legend className="pick__label">Ukuran</legend>
+            <div className="chips">
+              {presets.map((s) => {
+                const small = s.w < need.w || s.d < need.d;
+                return (
+                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} disabled={small} title={small ? `${room} butuh minimal ${need.w}×${need.d} m` : undefined} onClick={() => setSize(s.id)}>
+                    {s.label}
+                  </button>
+                );
+              })}
+              <button type="button" className="chip" aria-pressed={custom} onClick={() => setSize('custom')}>
+                Ukuran lain
+              </button>
+            </div>
+            {custom ? (
+              <div className="dims">
+                <label className="dims__field">
+                  Lebar (m)
+                  <input type="text" inputMode="numeric" placeholder="2 sampai 6" value={customW} aria-invalid={w.error ? true : undefined} aria-describedby="err-w" onChange={(e) => setCustomW(e.target.value)} />
+                  <span id="err-w" className="dims__error" role={w.error ? 'alert' : undefined}>
+                    {w.error ?? ''}
+                  </span>
+                </label>
+                <label className="dims__field">
+                  Panjang (m)
+                  <input type="text" inputMode="numeric" placeholder="2 sampai 6" value={customD} aria-invalid={d.error ? true : undefined} aria-describedby="err-d" onChange={(e) => setCustomD(e.target.value)} />
+                  <span id="err-d" className="dims__error" role={d.error ? 'alert' : undefined}>
+                    {d.error ?? ''}
+                  </span>
+                </label>
+              </div>
+            ) : null}
+          </fieldset>
+
+          <fieldset className="pick__row">
+            <legend className="pick__label">Gaya</legend>
+            <div className="chips">
+              {styles.map((s) => (
+                <button key={s} type="button" className="chip" aria-pressed={style === s} onClick={() => setStyle(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="pick__row">
+            <legend className="pick__label">Warna aksen</legend>
+            <div className="dots">
+              {colors.map((c) => (
+                <button key={c.name} type="button" className="dot" aria-pressed={color === c.name} onClick={() => setColor(c.name)}>
+                  <span className="dot__swatch" style={{ background: c.hex }} aria-hidden="true">
+                    {color === c.name ? <Check size={16} strokeWidth={3} /> : null}
+                  </span>
+                  <span className="dot__name">{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           {valid ? (
-            <Link href={href} className="act">
-              Buat denah {room}
+            <Link href={href} className="make">
+              Buat denah {room.toLowerCase()}, {style} {chosen.w}×{chosen.d} m
               <ArrowRight size={20} aria-hidden="true" />
             </Link>
           ) : (
             <>
-              <button type="button" className="act" disabled aria-describedby="act-reason">
+              <button type="button" className="make" disabled aria-describedby="make-reason">
                 Buat denah
               </button>
-              <p id="act-reason" className="act__reason">
-                {reason}
+              <p id="make-reason" className="pick__reason">
+                Perbaiki ukuran dulu untuk membuat denah.
               </p>
             </>
           )}
         </div>
-      </Slip>
-
-      <section className="board board--preview" aria-label="Pratinjau denah">
-        <h2 className="plate">Pratinjau {room} {chosen.w}×{chosen.d} m</h2>
-        <div className="preview" dangerouslySetInnerHTML={{ __html: preview }} />
-        <p className="board__note">Denah indikatif, ukur ulang kamarmu sebelum membeli.</p>
       </section>
 
-      <section className="board board--saved" aria-label="Desain tersimpan">
-        <h2 className="plate">Tersimpan</h2>
-        {savedItems.length ? (
-          <HookRow items={savedItems} hrefFor={(id) => `/design/${id}` as Route} label="Desain tersimpan" scroll />
+      <section className="split" aria-label="Pratinjau denah dan belanja">
+        <div className="split__plan">
+          <PlanSheet drawing={drawing} plan={planKey} size={chosen} style={style} accentName={color} accentHex={accent?.hex} />
+        </div>
+        <div className="split__list">
+          <h2 className="h2 h2--row">
+            Yang perlu kamu beli <small>{products.length} barang</small>
+          </h2>
+          <ItemList
+            label={`Belanja ${label}`}
+            rows={products.map((p) => ({
+              n: p.ref ?? 0,
+              name: p.name,
+              img: p.img ?? '/products/meja.webp',
+              color: p.color ?? tileColor(0),
+              shop: p.shop,
+              price: p.price,
+              accent: p.accent ? accent?.hex : undefined,
+            }))}
+          />
+          <TotalBar label="Total perkiraan" total={total}>
+            <Link href={href} className="cta cta--butter" aria-disabled={!valid}>
+              Lihat denah lengkap
+            </Link>
+          </TotalBar>
+          <p className="fine">Harga perkiraan per 10 Desember 2026, {rupiah(total)} untuk semua barang di atas.</p>
+        </div>
+      </section>
+
+      <section id="tersimpan" className="saved" aria-labelledby="tersimpan-judul">
+        <h2 id="tersimpan-judul" className="h2">
+          Denah tersimpan
+        </h2>
+        {designs.length ? (
+          <ul className="saved__grid">
+            {designs.slice(0, 6).map((x, i) => {
+              const sum = x.products.reduce((s, p) => s + p.price, 0);
+              return (
+                <li key={x.id}>
+                  <Link href={`/design/${x.id}` as Route} className="card" aria-label={`Buka ${x.roomType} ${x.style}, ${x.dimensions}`}>
+                    <span className="card__thumb" style={{ background: tileColor(i) }} dangerouslySetInnerHTML={{ __html: x.drawing }} />
+                    <span className="card__body">
+                      <b className="card__title">
+                        {x.roomType} {x.style}
+                      </b>
+                      <span className="card__meta">
+                        {x.dimensions} · {shortDate.format(new Date(x.createdAt))}
+                      </span>
+                      <b className="card__price">{rupiah(sum)}</b>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <p className="board__note">Belum ada denah di papan. Buat denah, lalu gantung di sini.</p>
+          <p className="fine">Belum ada denah tersimpan. Buat denah, lalu simpan di sini.</p>
         )}
       </section>
-    </div>
+    </>
   );
 }

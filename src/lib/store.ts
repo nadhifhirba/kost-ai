@@ -7,6 +7,9 @@ export type Product = {
   affiliateUrl: string;
   shop: 'Tokopedia' | 'Shopee';
   ref?: number;
+  img?: string;
+  color?: string;
+  accent?: boolean;
 };
 
 export type Design = {
@@ -133,6 +136,9 @@ export const productsFor = (planId: PlanKey): Product[] => {
   return (buyLists[planId] ?? []).map((b) => ({
     ref: b.ref,
     name: labels[b.ref - 1].label,
+    img: labels[b.ref - 1].img,
+    color: labels[b.ref - 1].color,
+    accent: labels[b.ref - 1].accent,
     price: b.price,
     affiliateUrl: b.shop === 'Tokopedia' ? tokopediaUrl(b.query) : shopeeUrl(b.query),
     shop: b.shop,

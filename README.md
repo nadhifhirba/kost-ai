@@ -1,26 +1,25 @@
-# Kost AI
+# Betah
 
-Papan kunci untuk merancang interior kos: ambil satu kunci ruangan, pilih gaya, warna dan ukuran, lalu lihat konsep plus produk yang muat.
+Atur kamar kos kecil: pilih ukuran, gaya dan warna, lalu lihat denah teknis dengan perabot bernomor dan daftar belanja berharga dari Tokopedia dan Shopee.
 
-![Papan kunci Kost AI](public/readme/hero.png)
+![Betah, halaman atur kamar](public/readme/hero.png)
 
-## What it does
+## Fitur
 
-- Home is a key cabinet: each room type hangs on its own hook, with style, colour and size chosen on tags below.
-- `/generate` shows a flat plan preview, a timed progress simulation and the generated prompt.
-- `/design/[id]` keeps a saved concept with its product list and Tokopedia/Shopee search links.
-- `/inspirasi` holds eight ready-made layout references; `/produk` lists stand-alone furniture picks.
+- `/` mengatur ruangan, ukuran, gaya dan warna aksen, lalu menampilkan denah dan daftar belanja untuk pilihan itu.
+- `/generate` menggambar denah dengan progres dan menyimpannya.
+- `/design/[id]` memuat denah tersimpan, cek muat, total harga dan tautan cari di toko.
+- `/inspirasi` berisi delapan tata letak siap pakai; `/produk` berisi perabot hemat tempat.
 
-There is no image model behind it. The plan preview and the saved-concept illustration are generated
-locally in `src/lib/store.ts`, progress is a timer, and saved designs live in a Zustand store that resets on reload.
+Denah dan ilustrasi dibuat lokal di `src/lib/plan.ts` dan `src/lib/store.ts`, tanpa model gambar. Denah tersimpan hidup di store Zustand dan hilang saat halaman dimuat ulang. Warna perabot di denah sama dengan warna ubin di daftar belanja.
 
-## Run it
+## Jalankan
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Production check: `npm run build && npm start`.
+Buka http://localhost:3000. Cek produksi: `npm run build && npm start`.
 
-Stack: Next.js 16, React 19, Tailwind 4 (base only), Zustand, lucide-react. Fonts: Big Shoulders Stencil and IBM Plex Sans.
+Stack: Next.js 16, React 19, Tailwind 4 (base saja), Zustand, lucide-react. Huruf: M PLUS Rounded 1c dan IBM Plex Mono.

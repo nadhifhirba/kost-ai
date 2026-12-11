@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { HookRow, PlanSheet, Slip, pad } from '@/components/cabinet';
+import { ItemList, PlanSheet } from '@/components/shell';
 import { planLegend, planSvg, type PlanKey } from '@/lib/plan';
 import { defaultColor } from '@/lib/store';
 
@@ -24,7 +24,7 @@ type Reference = {
   plan: PlanKey;
   room: string;
   style: string;
-  tones: [string, string, string];
+  floor: string;
   swatches: { name: string; hex: string }[];
 };
 
@@ -36,7 +36,7 @@ const references: Reference[] = [
     plan: 'tidur',
     room: 'Kamar Tidur',
     style: 'Japandi',
-    tones: ['#F5F2ED', '#9CAF88', '#5C4033'],
+    floor: '#FBF6EA',
     swatches: [palette.walnut, palette.sage, palette.linen],
   },
   {
@@ -46,7 +46,7 @@ const references: Reference[] = [
     plan: 'tamu',
     room: 'Ruang Tamu',
     style: 'Industrial',
-    tones: ['#E8E3DA', '#7A7268', '#5C4033'],
+    floor: '#ECE8E0',
     swatches: [palette.walnut, palette.clay, palette.stone],
   },
   {
@@ -56,17 +56,17 @@ const references: Reference[] = [
     plan: 'dapur',
     room: 'Dapur Mini',
     style: 'Skandinavia',
-    tones: ['#F5F2ED', '#C4B5A5', '#6E8B5E'],
+    floor: '#F7F4EC',
     swatches: [palette.cream, palette.sage, palette.linen],
   },
   {
     short: 'Kerja 2×2',
     title: 'Area kerja 2×2',
-    summary: 'Meja 1,2 m menempel jendela supaya mata tidak cepat lelah. Rak 80 cm di kanan untuk berkas dan printer.',
+    summary: 'Meja 1,2 m menempel jendela supaya mata tidak cepat lelah. Rak 40 cm di kanan untuk berkas dan printer kecil.',
     plan: 'kerja',
     room: 'Area Kerja',
     style: 'Minimalis',
-    tones: ['#FFFDF9', '#9CAF88', '#3D2A22'],
+    floor: '#FFFDF9',
     swatches: [palette.stone, palette.walnut, palette.linen],
   },
   {
@@ -76,7 +76,7 @@ const references: Reference[] = [
     plan: 'tidur-pastel',
     room: 'Kamar Tidur',
     style: 'Skandinavia',
-    tones: ['#F7F1EC', '#C4B5A5', '#C4B5A5'],
+    floor: '#F7F1EC',
     swatches: [palette.clay, palette.linen, palette.cream],
   },
   {
@@ -86,7 +86,7 @@ const references: Reference[] = [
     plan: 'baca',
     room: 'Area Kerja',
     style: 'Minimalis',
-    tones: ['#F5F2ED', '#7A7268', '#5C4033'],
+    floor: '#F5F2ED',
     swatches: [palette.walnut, palette.stone, palette.linen],
   },
   {
@@ -96,7 +96,7 @@ const references: Reference[] = [
     plan: 'rak',
     room: 'Ruang Tamu',
     style: 'Japandi',
-    tones: ['#F4EFE6', '#9CAF88', '#5C4033'],
+    floor: '#F4EFE6',
     swatches: [palette.walnut, palette.linen, palette.sage],
   },
   {
@@ -106,7 +106,7 @@ const references: Reference[] = [
     plan: 'mandi',
     room: 'Kamar Mandi',
     style: 'Minimalis',
-    tones: ['#F2F1ED', '#7A7268', '#5C4033'],
+    floor: '#F2F1ED',
     swatches: [palette.stone, palette.linen, palette.cream],
   },
 ];
@@ -115,49 +115,59 @@ export default function InspirasiBoard() {
   const [picked, setPicked] = useState(0);
   const ref = references[picked];
   const legend = planLegend(ref.plan);
-  const items = references.map((r, i) => ({ id: String(i), numeral: pad(i + 1), name: r.short }));
   const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=3x3&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
 
   return (
-    <div className="bench bench--stack">
-      <section className="board board--wide" aria-label="Papan denah">
-        <HookRow items={items} takenId={String(picked)} onTake={(id) => setPicked(Number(id))} label="Delapan denah" scroll />
-      </section>
-
-      <PlanSheet drawing={planSvg(ref.plan, { floor: ref.tones[0], accent: ref.swatches[0].hex })} plan={ref.plan} size={planLegend(ref.plan).size} />
-
-      <Slip>
-        <h1 className="slip__title">{ref.title}</h1>
-        <p className="slip__lead">{ref.summary}</p>
-        <div className="field">
-          <h2 className="field__label">Palet</h2>
-          <ul className="swatches">
-            {ref.swatches.map((s) => (
-              <li key={s.name}>
-                <span className="cap__dot" style={{ background: s.hex }} aria-hidden="true" />
-                {s.name}
-              </li>
-            ))}
-          </ul>
+    <>
+      <div className="pagehead">
+        <div>
+          <h1 className="h1 h1--page">{ref.title}</h1>
+          <p className="lead lead--page">{ref.summary}</p>
         </div>
-        <div className="field">
-          <h2 className="field__label">Barang di denah</h2>
-          <ol className="receipt">
-            {legend.items.map((it) => (
-              <li key={it.n} className="receipt__row">
-                <span className="receipt__name">
-                  <span className="legend__n">{it.n}</span>
-                  {it.label}
-                </span>
-              </li>
-            ))}
-          </ol>
+      </div>
+
+      <div className="chips chips--wrap" role="group" aria-label="Delapan denah">
+        {references.map((r, i) => (
+          <button key={r.short} type="button" className="chip" aria-pressed={picked === i} onClick={() => setPicked(i)}>
+            {r.short}
+          </button>
+        ))}
+      </div>
+
+      <div className="split">
+        <div className="split__plan">
+          <PlanSheet drawing={planSvg(ref.plan, { floor: ref.floor, accent: ref.swatches[0].hex })} plan={ref.plan} size={legend.size} style={ref.style} />
         </div>
-        <Link href={href} className="act">
-          Buat denah serupa
-          <ArrowRight size={20} aria-hidden="true" />
-        </Link>
-      </Slip>
-    </div>
+        <div className="split__list">
+          <h2 className="h2 h2--row">
+            Barang di denah <small>{legend.items.length} barang</small>
+          </h2>
+          <ItemList
+            label="Barang di denah"
+            rows={legend.items.map((it) => ({
+              n: it.n,
+              name: it.label,
+              img: it.img,
+              color: it.color,
+            }))}
+          />
+          <section className="palette" aria-label="Palet warna">
+            <h2 className="h2">Palet</h2>
+            <ul className="swatches">
+              {ref.swatches.map((s) => (
+                <li key={s.name} className="swatch">
+                  <span className="swatch__dot" style={{ background: s.hex }} aria-hidden="true" />
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Link href={href} className="cta cta--ink cta--block">
+            Buat denah serupa
+            <ArrowRight size={20} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }

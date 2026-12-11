@@ -4,10 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Facts, PlanSheet, Slip } from '@/components/cabinet';
+import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
 import { buildGeneratedDesign, colorHex, defaultColor, useDesignStore } from '@/lib/store';
-
-const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
 export default function GenerateClient() {
   const searchParams = useSearchParams();
@@ -28,7 +26,6 @@ export default function GenerateClient() {
   );
 
   const generated = useMemo(() => buildGeneratedDesign(input), [queryKey]);
-  const linked = generated.products.every((p) => p.ref);
   const total = generated.products.reduce((sum, p) => sum + p.price, 0);
 
   useEffect(() => {
@@ -52,60 +49,60 @@ export default function GenerateClient() {
   };
 
   return (
-    <div className="bench bench--flip">
-      <div className="stack">
-        <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} linkRows />
-        <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
-      </div>
-
-      <Slip>
-        <Link href="/" className="back">
-          <ArrowLeft size={18} aria-hidden="true" />
-          Kembali ke papan
-        </Link>
-        <h1 className="slip__title">
-          {input.roomType} {input.style}
-        </h1>
-        <p className="slip__lead">
-          {generated.dimensions}. {processing ? 'Denah sedang digambar.' : 'Denah selesai digambar.'}
-        </p>
-        <p className="chosen">
-          <span className="chosen__dot" style={{ background: colorHex(input.color) }} aria-hidden="true" />
-          Warna aksen: {input.color}
-        </p>
+    <>
+      <div className="pagehead">
+        <div>
+          <Link href="/" className="back">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Kembali ke atur kamar
+          </Link>
+          <h1 className="h1 h1--page">
+            {input.roomType} {input.style}
+          </h1>
+          <p className="lead lead--page">
+            {generated.dimensions}. {processing ? 'Denah sedang digambar.' : 'Denah selesai digambar.'}
+          </p>
+        </div>
         <div className="meter" role="progressbar" aria-label="Progres menggambar denah" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
           <span className="meter__label">
             {processing ? 'Menggambar denah' : 'Denah selesai'}
-            <span className="figure">{progress}%</span>
+            <span className="mono">{progress}%</span>
           </span>
           <span className="meter__track">
             <span style={{ transform: `scaleX(${progress / 100})` }} />
           </span>
         </div>
+      </div>
 
-        <ul className="receipt" aria-label="Daftar belanja">
-          {generated.products.map((p) => (
-            <li key={p.name} id={`item-${p.ref}`} className="receipt__row">
-              <span className="receipt__name">
-                {linked && p.ref ? <span className="legend__n">{p.ref}</span> : null}
-                {p.name}
-              </span>
-              <span className="figure">{rupiah.format(p.price)}</span>
-            </li>
-          ))}
-          <li className="receipt__row receipt__row--total">
-            <span>Total</span>
-            <span className="figure">{rupiah.format(total)}</span>
-          </li>
-        </ul>
-
-        <div className="act-dock">
-          <button type="button" className="act" onClick={save} disabled={processing}>
-            <Check size={20} aria-hidden="true" />
-            {processing ? 'Tunggu denahnya' : 'Gantung di papan'}
-          </button>
+      <div className="split">
+        <div className="split__plan">
+          <PlanSheet drawing={generated.drawing} plan={generated.plan} size={generated.planSize} busy={processing} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
+          <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
         </div>
-      </Slip>
-    </div>
+        <div className="split__list">
+          <h2 className="h2 h2--row">
+            Daftar belanja <small>{generated.products.length} barang</small>
+          </h2>
+          <ItemList
+            label="Daftar belanja"
+            rows={generated.products.map((p) => ({
+              n: p.ref ?? 0,
+              name: p.name,
+              img: p.img ?? '/products/meja.webp',
+              color: p.color ?? '#E7BBA6',
+              shop: p.shop,
+              price: p.price,
+              accent: p.accent ? colorHex(input.color) : undefined,
+            }))}
+          />
+          <TotalBar label="Total perkiraan" total={total}>
+            <button type="button" className="cta cta--butter" onClick={save} disabled={processing}>
+              <Check size={20} aria-hidden="true" />
+              {processing ? 'Tunggu denahnya' : 'Simpan denah ini'}
+            </button>
+          </TotalBar>
+        </div>
+      </div>
+    </>
   );
 }

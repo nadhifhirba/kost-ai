@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Trash2 } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Facts, PlanSheet, VacantTag, Slip } from '@/components/cabinet';
-import { seedDesigns, useDesignStore } from '@/lib/store';
+import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
+import { colorHex, seedDesigns, useDesignStore } from '@/lib/store';
 
-const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
 export default function DesignPage() {
@@ -23,19 +22,13 @@ export default function DesignPage() {
 
   if (!design) {
     return (
-      <div className="bench bench--empty">
-        <div className="vacant" aria-hidden="true">
-          <span className="hook__screw" />
-          <VacantTag label="Kosong" />
-        </div>
-        <div className="vacant__text">
-          <h1 className="slip__title">Kait ini kosong</h1>
-          <p className="slip__lead">Desain ini tidak ada di papanmu.</p>
-          <Link href="/" className="act">
-            Kembali ke papan
-          </Link>
-        </div>
-      </div>
+      <section className="empty">
+        <h1 className="h1 h1--page">Denah ini tidak ada</h1>
+        <p className="lead lead--page">Mungkin sudah dihapus dari daftar tersimpan.</p>
+        <Link href="/" className="cta cta--ink">
+          Kembali ke atur kamar
+        </Link>
+      </section>
     );
   }
 
@@ -47,66 +40,72 @@ export default function DesignPage() {
   };
 
   return (
-    <div className="bench bench--flip">
-      <div className="stack">
-        <PlanSheet drawing={design.drawing} plan={design.plan} size={design.planSize} linkRows />
-        <Facts plan={design.plan} size={design.planSize} accentName={design.color} />
+    <>
+      <div className="pagehead">
+        <div>
+          <Link href="/" className="back">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Kembali ke atur kamar
+          </Link>
+          <h1 className="h1 h1--page">
+            {design.roomType} {design.style}
+          </h1>
+          <p className="lead lead--page">
+            {design.dimensions}. Disimpan {longDate.format(new Date(design.createdAt))}.
+          </p>
+        </div>
       </div>
 
-      <Slip>
-        <Link href="/" className="back">
-          <ArrowLeft size={18} aria-hidden="true" />
-          Kembali ke papan
-        </Link>
-        <h1 className="slip__title">
-          {design.roomType} {design.style}
-        </h1>
-        <p className="slip__lead">
-          {design.dimensions}. Digantung {longDate.format(new Date(design.createdAt))}.
-        </p>
-
-        <ul className="receipt" aria-label="Daftar belanja">
-          {design.products.map((p) => (
-            <li key={p.name} id={`item-${p.ref}`} className="receipt__row receipt__row--shop">
-              <span className="receipt__name">
-                {p.ref ? <span className="legend__n">{p.ref}</span> : null}
-                {p.name}
-              </span>
-              <span className="figure">{rupiah.format(p.price)}</span>
-              <a className="shop" href={p.affiliateUrl} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di ${p.shop}`}>
-                Cari {p.name.replace(/\s*\d.*$/, '')} di {p.shop}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-          <li className="receipt__row receipt__row--total">
-            <span>Total perkiraan</span>
-            <span className="figure">{rupiah.format(total)}</span>
-          </li>
-        </ul>
-        <p className="fine">Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana.</p>
-        {confirming ? (
-          <div className="confirm" role="alertdialog" aria-labelledby="confirm-title">
-            <p id="confirm-title" className="confirm__text">
-              Lepas {design.roomType} {design.style} dari papan? Denah dan daftar belanjanya hilang dari Tersimpan.
-            </p>
-            <div className="confirm__row">
-              <button type="button" className="act act--danger" onClick={release}>
+      <div className="split">
+        <div className="split__plan">
+          <PlanSheet drawing={design.drawing} plan={design.plan} size={design.planSize} style={design.style} accentName={design.color} accentHex={colorHex(design.color)} />
+          <Facts plan={design.plan} size={design.planSize} accentName={design.color} />
+        </div>
+        <div className="split__list">
+          <h2 className="h2 h2--row">
+            Yang perlu kamu beli <small>{design.products.length} barang</small>
+          </h2>
+          <ItemList
+            label="Daftar belanja"
+            rows={design.products.map((p) => ({
+              n: p.ref ?? 0,
+              name: p.name,
+              img: p.img ?? '/products/meja.webp',
+              color: p.color ?? '#E7BBA6',
+              shop: p.shop,
+              price: p.price,
+              accent: p.accent ? colorHex(design.color) : undefined,
+              href: p.affiliateUrl,
+              linkLabel: `Cari ${p.name} di ${p.shop}`,
+            }))}
+          />
+          <TotalBar label="Total perkiraan" total={total}>
+            {confirming ? null : (
+              <button type="button" className="cta cta--line" onClick={() => setConfirming(true)}>
                 <Trash2 size={18} aria-hidden="true" />
-                Ya, lepas
+                Hapus denah ini
               </button>
-              <button type="button" className="act act--line" onClick={() => setConfirming(false)}>
-                Batal
-              </button>
+            )}
+          </TotalBar>
+          <p className="fine">Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana.</p>
+          {confirming ? (
+            <div className="confirm" role="alertdialog" aria-labelledby="confirm-title">
+              <p id="confirm-title" className="confirm__text">
+                Hapus {design.roomType} {design.style} dari daftar tersimpan? Denah dan daftar belanjanya ikut hilang.
+              </p>
+              <div className="confirm__row">
+                <button type="button" className="cta cta--clay" onClick={release}>
+                  <Trash2 size={18} aria-hidden="true" />
+                  Ya, hapus
+                </button>
+                <button type="button" className="cta cta--line" onClick={() => setConfirming(false)}>
+                  Batal
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <button type="button" className="act act--danger-line" onClick={() => setConfirming(true)}>
-            <Trash2 size={18} aria-hidden="true" />
-            Lepas dari papan
-          </button>
-        )}
-      </Slip>
-    </div>
+          ) : null}
+        </div>
+      </div>
+    </>
   );
 }
