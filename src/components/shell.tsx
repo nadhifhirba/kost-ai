@@ -311,7 +311,7 @@ export function Cicilan({
           />
         </span>
         <p id="budget-note" className={error ? 'cicil__error' : 'cicil__hint'}>
-          {error ?? `Kamar lengkap pada ${monthLabel(months - 1)}, ${months} bulan dari sekarang.`}
+          {error ?? (months <= 1 ? 'Semua barang bisa dibeli bulan ini.' : `Kamar lengkap pada ${monthLabel(months - 1)}, belanja bertahap ${months} bulan mulai bulan ini.`)}
         </p>
       </div>
 

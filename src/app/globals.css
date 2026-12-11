@@ -1466,7 +1466,18 @@ button {
   }
 
   .cicil__plan {
-    position: static;
+    top: 8px;
+    z-index: 2;
+    padding: 8px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px -12px rgba(51, 50, 46, 0.45);
+  }
+
+  .cicil__plan svg {
+    width: auto;
+    max-width: 100%;
+    max-height: 30vh;
+    margin: 0 auto;
   }
 }
 
