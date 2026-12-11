@@ -6,12 +6,14 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
 import { planSteps, planSvg } from '@/lib/plan';
-import { buildGeneratedDesign, colorHex, defaultColor, floorFor, useDesignStore } from '@/lib/store';
+import { buildGeneratedDesign, colorHex, defaultColor, floorFor, useDesignStore, withExtras } from '@/lib/store';
 
 export default function GenerateClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const addDesign = useDesignStore((state) => state.addDesign);
+  const extras = useDesignStore((state) => state.extras);
+  const clearExtras = useDesignStore((state) => state.clearExtras);
   const [step, setStep] = useState(0);
 
   const queryKey = searchParams.toString();
@@ -26,7 +28,8 @@ export default function GenerateClient() {
   );
 
   const generated = useMemo(() => buildGeneratedDesign(input), [queryKey]);
-  const total = generated.products.reduce((sum, p) => sum + p.price, 0);
+  const products = useMemo(() => withExtras(generated.products, extras), [generated.products, extras]);
+  const total = products.reduce((sum, p) => sum + p.price, 0);
   const steps = useMemo(() => planSteps(generated.plan), [generated.plan]);
   const processing = step < steps.length;
   const progress = Math.round((step / steps.length) * 100);
@@ -50,7 +53,8 @@ export default function GenerateClient() {
   }, [generated.id, steps.length]);
 
   const save = () => {
-    addDesign(generated);
+    addDesign({ ...generated, products });
+    clearExtras();
     router.push(`/design/${generated.id}`);
   };
 
@@ -87,18 +91,21 @@ export default function GenerateClient() {
         </div>
         <div className="split__list">
           <h2 className="h2 h2--row">
-            Daftar belanja <small>{generated.products.length} barang</small>
+            Daftar belanja <small>{products.length} barang</small>
           </h2>
           <ItemList
             label="Daftar belanja"
-            rows={generated.products.map((p) => ({
+            rows={products.map((p) => ({
               n: p.ref ?? 0,
               name: p.name,
               img: p.img ?? '/products/meja.svg',
               color: p.color ?? '#E7BBA6',
               shop: p.shop,
               price: p.price,
+              note: p.extra ? 'Dari halaman Perabot. Tidak digambar di denah.' : undefined,
               accent: p.accent ? colorHex(input.color) : undefined,
+              href: processing ? undefined : p.affiliateUrl,
+              linkLabel: `Cari ${p.name} di ${p.shop}`,
             }))}
           />
           <TotalBar label="Total perkiraan" total={total}>
@@ -107,6 +114,11 @@ export default function GenerateClient() {
               {processing ? 'Tunggu denahnya' : 'Simpan denah ini'}
             </button>
           </TotalBar>
+          <p className="fine">
+            {processing
+              ? 'Tautan toko muncul begitu denah selesai digambar.'
+              : 'Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana. Simpan denah untuk menyusun cicilan belanja per bulan.'}
+          </p>
         </div>
       </div>
     </>

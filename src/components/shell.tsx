@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { planAccentItems, planLegend, type PlanKey } from '@/lib/plan';
-import { useDesignStore } from '@/lib/store';
+import { monthLabel, useDesignStore, type Installment } from '@/lib/store';
 
 const links = [
   { href: '/', label: 'Atur kamar' },
@@ -13,6 +13,9 @@ const links = [
   { href: '/produk', label: 'Perabot' },
   { href: '/inspirasi', label: 'Inspirasi' },
 ] as const;
+
+export const rupiahShort = (n: number) =>
+  n >= 1000000 ? `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n / 1000000)} jt` : `Rp ${Math.round(n / 1000)} rb`;
 
 export const rupiah = (n: number) => `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(n)}`;
 
@@ -26,8 +29,20 @@ function Mark() {
   );
 }
 
+export function useStoreReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const off = useDesignStore.persist.onFinishHydration(() => setReady(true));
+    if (useDesignStore.persist.hasHydrated()) setReady(true);
+    else void useDesignStore.persist.rehydrate();
+    return off;
+  }, []);
+  return ready;
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
+  useStoreReady();
   const count = useDesignStore((s) => s.designs.length);
   return (
     <header className="top">
@@ -70,6 +85,7 @@ export type Row = {
   color: string;
   note?: string;
   price?: number;
+  priceText?: string;
   shop?: string;
   accent?: string;
   href?: string;
@@ -98,9 +114,10 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
               ) : null}
             </p>
           </div>
-          {r.price !== undefined || r.href ? (
+          {r.price !== undefined || r.priceText || r.href ? (
             <div className="item__buy">
               {r.price !== undefined ? <b className="price">{rupiah(r.price)}</b> : null}
+              {r.priceText ? <b className="price price--range">{r.priceText}</b> : null}
               {r.href ? (
                 <a className="ghost" href={r.href} target="_blank" rel="noreferrer" aria-label={r.linkLabel}>
                   Cari di {r.shop}
@@ -161,7 +178,7 @@ export function PlanSheet({
         <div>
           <dt>Ukuran</dt>
           <dd>
-            {fmt(size.w)} × {fmt(size.d)} m
+            <span>{fmt(size.w)} ×</span> <span>{fmt(size.d)} m</span>
           </dd>
         </div>
         <div>
@@ -183,9 +200,9 @@ export function PlanSheet({
             </dd>
           </div>
         ) : null}
-        <div>
-          <dt>Kotak putus</dt>
-          <dd>1 × 1 m</dd>
+        <div className="strip__wide">
+          <dt>Garis putus-putus</dt>
+          <dd>Lantai yang masih bebas. Tiap kotak 1 × 1 m.</dd>
         </div>
       </dl>
     </figure>
@@ -217,6 +234,124 @@ export function Facts({ plan, size, accentName }: { plan: PlanKey; size: { w: nu
           </li>
         ) : null}
       </ul>
+    </section>
+  );
+}
+
+const MIN_BUDGET = 100000;
+const MAX_BUDGET = 100000000;
+const digits = (value: string) => value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+const grouped = (value: string) => (value ? new Intl.NumberFormat('id-ID').format(Number(value)) : '');
+
+export function Cicilan({
+  rows,
+  months,
+  month,
+  onMonth,
+  drawing,
+}: {
+  rows: Installment[];
+  months: number;
+  month: number | null;
+  onMonth: (month: number | null) => void;
+  drawing: string;
+}) {
+  const budget = useDesignStore((s) => s.budget);
+  const setBudget = useDesignStore((s) => s.setBudget);
+  const [text, setText] = useState(String(budget));
+  useEffect(() => setText(String(budget)), [budget]);
+
+  const raw = digits(text);
+  const value = Number(raw);
+  const error = !raw
+    ? 'Isi uang yang sanggup kamu sisihkan tiap bulan.'
+    : value < MIN_BUDGET
+      ? `Minimal ${rupiah(MIN_BUDGET)} per bulan.`
+      : value > MAX_BUDGET
+        ? `Maksimal ${rupiah(MAX_BUDGET)} per bulan.`
+        : null;
+
+  const change = (next: string) => {
+    const clean = digits(next);
+    setText(clean);
+    const n = Number(clean);
+    if (clean && n >= MIN_BUDGET && n <= MAX_BUDGET) setBudget(n);
+  };
+
+  const byMonth = new Map<number, Installment[]>();
+  for (const row of rows) byMonth.set(row.month, [...(byMonth.get(row.month) ?? []), row]);
+  const steps = [...byMonth.entries()];
+
+  return (
+    <section className="cicil" aria-labelledby="cicil-title">
+      <div className="cicil__head">
+        <h2 id="cicil-title" className="h2">
+          Cicil sampai lengkap
+        </h2>
+        <p className="cicil__lede">
+          Beli satu per satu dengan uang bulananmu, mulai dari yang paling perlu. Pilih bulannya, denah menunjukkan barang yang sudah ada.
+        </p>
+      </div>
+
+      <div className="cicil__budget">
+        <label htmlFor="budget" className="cicil__label">
+          Sanggup belanja per bulan
+        </label>
+        <span className="cicil__field" data-invalid={error ? 'true' : 'false'}>
+          <span aria-hidden="true">Rp</span>
+          <input
+            id="budget"
+            inputMode="numeric"
+            autoComplete="off"
+            value={grouped(raw)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby="budget-note"
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => change(e.target.value)}
+          />
+        </span>
+        <p id="budget-note" className={error ? 'cicil__error' : 'cicil__hint'}>
+          {error ?? `Kamar lengkap pada ${monthLabel(months - 1)}, ${months} bulan dari sekarang.`}
+        </p>
+      </div>
+
+      <div className="cicil__body">
+        <figure className="cicil__plan">
+          <div dangerouslySetInnerHTML={{ __html: drawing }} />
+          <figcaption>{month === null ? 'Semua barang terpasang.' : `Isi kamar pada ${monthLabel(month - 1)}. Kotak putus-putus belum dibeli.`}</figcaption>
+        </figure>
+        <ol className="cicil__steps">
+          {steps.map(([m, items]) => {
+            const spend = items.reduce((sum, item) => sum + item.price, 0);
+            const prev = steps[steps.findIndex(([k]) => k === m) - 1]?.[0] ?? 0;
+            const wait = m - prev - 1;
+            return (
+              <li key={m}>
+                <button type="button" className="cicil__step" aria-pressed={month === m} onClick={() => onMonth(month === m ? null : m)}>
+                  <span className="cicil__when">
+                    {monthLabel(m - 1)}
+                    {wait > 0 ? <small>setelah menabung {wait + 1} bulan</small> : null}
+                  </span>
+                  <span className="cicil__what">
+                    {items.map((item) => (
+                      <span key={item.ref}>
+                        <span className="no">{item.ref}</span>
+                        {item.name}
+                      </span>
+                    ))}
+                  </span>
+                  <b className="cicil__spend">{rupiah(spend)}</b>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      {month !== null ? (
+        <button type="button" className="cta cta--line cicil__all" onClick={() => onMonth(null)}>
+          Tampilkan denah lengkap
+        </button>
+      ) : null}
     </section>
   );
 }

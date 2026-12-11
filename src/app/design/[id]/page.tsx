@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
-import { colorHex, seedDesigns, useDesignStore } from '@/lib/store';
+import { Cicilan, Facts, ItemList, PlanSheet, TotalBar, useStoreReady } from '@/components/shell';
+import { planSvg } from '@/lib/plan';
+import { colorHex, floorFor, installments, seedDesigns, useDesignStore } from '@/lib/store';
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
@@ -14,11 +15,26 @@ export default function DesignPage() {
   const router = useRouter();
   const designs = useDesignStore((state) => state.designs);
   const removeDesign = useDesignStore((state) => state.removeDesign);
+  const budget = useDesignStore((state) => state.budget);
+  const ready = useStoreReady();
   const [confirming, setConfirming] = useState(false);
-  const design = useMemo(
-    () => designs.find((d) => d.id === params.id) ?? seedDesigns.find((d) => d.id === params.id),
-    [designs, params.id],
-  );
+  const [month, setMonth] = useState<number | null>(null);
+  const design = useMemo(() => designs.find((d) => d.id === params.id) ?? seedDesigns.find((d) => d.id === params.id), [designs, params.id]);
+  const plan = useMemo(() => (design ? installments(design.products, budget) : null), [design, budget]);
+  const drawing = useMemo(() => {
+    if (!design || !plan || month === null) return design?.drawing ?? '';
+    const pending = plan.rows.filter((r) => r.month > month && r.ref > 0).map((r) => r.ref - 1);
+    return planSvg(design.plan, {
+      floor: floorFor(design.style),
+      accent: colorHex(design.color),
+      size: design.planSize,
+      pending,
+    });
+  }, [design, plan, month]);
+
+  if (!design && !ready) {
+    return <section className="empty" aria-busy="true" />;
+  }
 
   if (!design) {
     return (
@@ -58,7 +74,14 @@ export default function DesignPage() {
 
       <div className="split">
         <div className="split__plan">
-          <PlanSheet drawing={design.drawing} plan={design.plan} size={design.planSize} style={design.style} accentName={design.color} accentHex={colorHex(design.color)} />
+          <PlanSheet
+            drawing={design.drawing}
+            plan={design.plan}
+            size={design.planSize}
+            style={design.style}
+            accentName={design.color}
+            accentHex={colorHex(design.color)}
+          />
           <Facts plan={design.plan} size={design.planSize} accentName={design.color} />
         </div>
         <div className="split__list">
@@ -75,6 +98,7 @@ export default function DesignPage() {
               shop: p.shop,
               price: p.price,
               accent: p.accent ? colorHex(design.color) : undefined,
+              note: p.extra ? 'Dari halaman Perabot. Tidak digambar di denah.' : undefined,
               href: p.affiliateUrl,
               linkLabel: `Cari ${p.name} di ${p.shop}`,
             }))}
@@ -83,6 +107,8 @@ export default function DesignPage() {
           <p className="fine">Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana.</p>
         </div>
       </div>
+
+      {plan ? <Cicilan rows={plan.rows} months={plan.months} month={month} onMonth={setMonth} drawing={drawing} /> : null}
 
       <section className="remove" aria-label="Hapus denah">
         {confirming ? (

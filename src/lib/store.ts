@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { PLANS, planLegend, planSvg, resolvePlan, type PlanKey } from './plan';
 
 export type Product = {
@@ -10,6 +11,7 @@ export type Product = {
   img?: string;
   color?: string;
   accent?: boolean;
+  extra?: boolean;
 };
 
 export type Design = {
@@ -28,9 +30,14 @@ export type Design = {
 
 type DesignState = {
   designs: Design[];
+  extras: string[];
+  budget: number;
   addDesign: (design: Design) => void;
   removeDesign: (id: string) => void;
   clearDesigns: () => void;
+  toggleExtra: (name: string) => void;
+  clearExtras: () => void;
+  setBudget: (budget: number) => void;
 };
 
 const tokopediaUrl = (query: string) =>
@@ -192,14 +199,108 @@ export const buildGeneratedDesign = (input: {
   } satisfies Design;
 };
 
-export const useDesignStore = create<DesignState>((set) => ({
-  designs: seedDesigns,
-  addDesign: (design) => set((state) => ({ designs: [design, ...state.designs] })),
-  removeDesign: (id) => set((state) => ({ designs: state.designs.filter((design) => design.id !== id) })),
-  clearDesigns: () => set({ designs: seedDesigns }),
-}));
+export type CatalogItem = { name: string; price: number; low: number; high: number; note: string; query: string; img: string; color: string };
+
+export const catalog: CatalogItem[] = [
+  { name: 'Meja lipat dinding', price: 785000, low: 450000, high: 900000, note: 'Terlipat setebal 6 cm, muat di dinding 2×2 m.', query: 'meja lipat dinding minimalis', img: 'meja', color: '#C9D3BE' },
+  { name: 'Rak besi hitam', price: 980000, low: 650000, high: 1200000, note: 'Lima susun, lebar 60 cm, kuat 15 kg per rak.', query: 'rak besi hitam 5 susun', img: 'rak-besi', color: '#B9CAD6' },
+  { name: 'Lampu meja hangat', price: 275000, low: 150000, high: 350000, note: 'Bohlam 2700K, kabel 1,5 m, colokan biasa.', query: 'lampu meja cahaya hangat kamar', img: 'lampu-meja', color: '#F1DFA7' },
+  { name: 'Cermin LED bulat', price: 575000, low: 350000, high: 750000, note: 'Diameter 50 cm, tiga mode cahaya, tempel di dinding.', query: 'cermin led bulat kamar mandi', img: 'cermin-led', color: '#E7BBA6' },
+  { name: 'Keranjang laundry', price: 180000, low: 90000, high: 250000, note: 'Lebar 28 cm, berdiri di sela lemari dan pintu.', query: 'keranjang laundry slim', img: 'keranjang', color: '#E2D6BC' },
+  { name: 'Papan pegboard', price: 265000, low: 150000, high: 350000, note: 'Panel 60 cm dengan 12 kait dan 2 keranjang kecil.', query: 'pegboard organizer meja kerja', img: 'pegboard', color: '#C9D3BE' },
+];
+
+export const extraProducts = (names: string[], after: number): Product[] =>
+  catalog
+    .filter((item) => names.includes(item.name))
+    .map((item, index) => ({
+      ref: after + index + 1,
+      name: item.name,
+      img: `/products/${item.img}.svg`,
+      color: item.color,
+      price: item.price,
+      shop: 'Tokopedia',
+      affiliateUrl: tokopediaUrl(item.query),
+      extra: true,
+    }));
+
+export const withExtras = (products: Product[], names: string[]) => [
+  ...products,
+  ...extraProducts(names.filter((name) => !products.some((p) => p.name === name)), products.length),
+];
+
+const PRICE_RANGE: Record<string, [number, number]> = {
+  kasur: [1500000, 3200000],
+  lemari: [800000, 1600000],
+  meja: [450000, 900000],
+  nakas: [150000, 350000],
+  sofa: [1400000, 2800000],
+  'meja-kopi': [250000, 600000],
+  'rak-tv': [450000, 950000],
+  tanaman: [90000, 250000],
+  'meja-masak': [1100000, 2000000],
+  kulkas: [1600000, 2600000],
+  'rak-bumbu': [120000, 260000],
+  wastafel: [300000, 800000],
+  'meja-kerja': [450000, 900000],
+  kursi: [450000, 1200000],
+  'rak-besi': [250000, 500000],
+  shower: [900000, 1800000],
+  toilet: [750000, 1500000],
+  'rak-gantung': [150000, 400000],
+  'lampu-meja': [150000, 350000],
+  'rak-buku': [350000, 800000],
+};
+
+export const priceRange = (img: string): [number, number] => {
+  const slug = img.replace(/^.*\//, '').replace(/\.svg$/, '');
+  return PRICE_RANGE[slug] ?? [0, 0];
+};
+
+export const useDesignStore = create<DesignState>()(
+  persist(
+    (set) => ({
+      designs: seedDesigns,
+      extras: [],
+      budget: 1500000,
+      addDesign: (design) => set((state) => ({ designs: [design, ...state.designs.filter((d) => d.id !== design.id)] })),
+      removeDesign: (id) => set((state) => ({ designs: state.designs.filter((design) => design.id !== id) })),
+      clearDesigns: () => set({ designs: seedDesigns }),
+      toggleExtra: (name) =>
+        set((state) => ({ extras: state.extras.includes(name) ? state.extras.filter((n) => n !== name) : [...state.extras, name] })),
+      clearExtras: () => set({ extras: [] }),
+      setBudget: (budget) => set({ budget }),
+    }),
+    {
+      name: 'betah-denah',
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+      partialize: (state) => ({ designs: state.designs, extras: state.extras, budget: state.budget }),
+    },
+  ),
+);
 
 export const getDesignById = (id: string) => seedDesigns.find((design) => design.id === id);
 
 export const marketplaceSearch = (shop: 'Tokopedia' | 'Shopee', query: string) =>
   shop === 'Tokopedia' ? tokopediaUrl(query) : shopeeUrl(query);
+
+export type Installment = { ref: number; name: string; price: number; month: number };
+
+export const installments = (products: Product[], budget: number) => {
+  let spent = 0;
+  const rows: Installment[] = products.map((p) => {
+    spent += p.price;
+    return { ref: p.ref ?? 0, name: p.name, price: p.price, month: Math.max(1, Math.ceil(spent / budget)) };
+  });
+  return { rows, months: rows.length ? rows[rows.length - 1].month : 0 };
+};
+
+const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export const monthLabel = (offset: number, now = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'numeric', timeZone: 'Asia/Jakarta' }).formatToParts(now);
+  const year = Number(parts.find((p) => p.type === 'year')?.value);
+  const month = Number(parts.find((p) => p.type === 'month')?.value);
+  return monthName.format(new Date(Date.UTC(year, month - 1 + offset, 15)));
+};

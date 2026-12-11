@@ -6,7 +6,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemList, PlanSheet, TotalBar, rupiah } from '@/components/shell';
 import { planLegend, planSvg, tileColor } from '@/lib/plan';
-import { colors, defaultColor, minSize, planForRoom, productsFor, useDesignStore } from '@/lib/store';
+import { colors, defaultColor, minSize, planForRoom, productsFor, useDesignStore, withExtras } from '@/lib/store';
 
 const rooms = ['Kamar Tidur', 'Ruang Tamu', 'Dapur Mini', 'Kamar Mandi', 'Area Kerja'] as const;
 const presets = [
@@ -47,6 +47,7 @@ const check = (raw: string, label: string, floor: number): Checked => {
 
 export default function HomePage() {
   const designs = useDesignStore((s) => s.designs);
+  const extras = useDesignStore((s) => s.extras);
   const [room, setRoom] = useState<string>('Kamar Tidur');
   const [size, setSize] = useState<string>('3x3');
   const [customW, setCustomW] = useState('3');
@@ -91,7 +92,8 @@ export default function HomePage() {
     () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen }),
     [planKey, style, accent?.hex, chosen.w, chosen.d],
   );
-  const products = useMemo(() => productsFor(planKey), [planKey]);
+  const products = useMemo(() => withExtras(productsFor(planKey), extras), [planKey, extras]);
+  const extraCount = products.filter((p) => p.extra).length;
   const total = products.reduce((sum, p) => sum + p.price, 0);
   const label = planLegend(planKey, chosen).title;
 
@@ -217,15 +219,23 @@ export default function HomePage() {
               color: p.color ?? tileColor(0),
               shop: p.shop,
               price: p.price,
+              note: p.extra ? 'Dari halaman Perabot. Tidak digambar di denah.' : undefined,
               accent: p.accent ? accent?.hex : undefined,
             }))}
           />
           <TotalBar label="Total perkiraan" total={total}>
-            <Link href={href} className="cta cta--butter" aria-disabled={!valid}>
-              Lihat denah lengkap
-            </Link>
+            {valid ? (
+              <Link href={href} className="cta cta--butter">
+                Lihat denah lengkap
+              </Link>
+            ) : (
+              <span className="total__note">Perbaiki ukuran kamar dulu.</span>
+            )}
           </TotalBar>
-          <p className="fine">Harga perkiraan per 10 Desember 2026, {rupiah(total)} untuk semua barang di atas.</p>
+          <p className="fine">
+            Harga perkiraan per 10 Desember 2026, {rupiah(total)} untuk semua barang di atas
+            {extraCount ? `, termasuk ${extraCount} tambahan dari Perabot` : ''}.
+          </p>
         </div>
       </section>
 

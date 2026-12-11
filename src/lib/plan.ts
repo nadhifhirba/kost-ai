@@ -276,7 +276,7 @@ export const planSteps = (key: PlanKey) => [
 
 export function planSvg(
   key: PlanKey,
-  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number } = {},
+  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number; pending?: number[] } = {},
 ): string {
   const spec = resolvePlan(key, options.size);
   const accent = options.accent ?? '#C8B8A8';
@@ -402,6 +402,14 @@ export function planSvg(
     const y = oy + item.ry * scale;
     const w = item.w * scale;
     const d = item.d * scale;
+    if (options.pending?.includes(index)) {
+      parts.push(
+        `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${floor}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="8 6"/>`,
+        `<circle cx="${f(x + w / 2)}" cy="${f(y + d / 2)}" r="17" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`,
+        `<text x="${f(x + w / 2)}" y="${f(y + d / 2 + 8)}" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">${index + 1}</text>`,
+      );
+      return;
+    }
     parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${tileColor(index)}" stroke="${INK}" stroke-width="2.5"/>`);
     if (item.tone === 'accent') {
       const band = Math.min(12, d / 3);

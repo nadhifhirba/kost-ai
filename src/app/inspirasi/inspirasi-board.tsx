@@ -4,9 +4,9 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { ItemList, PlanSheet } from '@/components/shell';
+import { ItemList, PlanSheet, rupiahShort } from '@/components/shell';
 import { planLegend, planSvg, type PlanKey } from '@/lib/plan';
-import { defaultColor } from '@/lib/store';
+import { defaultColor, minSize, priceRange } from '@/lib/store';
 
 const palette = {
   walnut: { name: 'Jati tua', hex: '#5C4033' },
@@ -111,11 +111,26 @@ const references: Reference[] = [
   },
 ];
 
+const groups = [
+  { label: 'Tidur', refs: ['Japandi 3×3', 'Tidur pastel'] },
+  { label: 'Tamu', refs: ['Tamu industrial', 'Rak dinding'] },
+  { label: 'Dapur dan mandi', refs: ['Dapur Skandinavia', 'Mandi ringkas'] },
+  { label: 'Kerja dan baca', refs: ['Kerja 2×2', 'Sudut baca'] },
+];
+
+const indexOf = (short: string) => references.findIndex((r) => r.short === short);
+
 export default function InspirasiBoard() {
   const [picked, setPicked] = useState(0);
   const ref = references[picked];
+  const group = groups.find((g) => g.refs.includes(ref.short)) ?? groups[0];
   const legend = planLegend(ref.plan);
-  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=3x3&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
+  const ranges = legend.items.map((it) => priceRange(it.img));
+  const low = ranges.reduce((sum, r) => sum + r[0], 0);
+  const high = ranges.reduce((sum, r) => sum + r[1], 0);
+  const need = minSize(ref.room);
+  const dim = `${Math.max(need.w, Math.ceil(legend.size.w))}x${Math.max(need.d, Math.ceil(legend.size.d))}`;
+  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=${dim}&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
 
   return (
     <>
@@ -126,12 +141,21 @@ export default function InspirasiBoard() {
         </div>
       </div>
 
-      <div className="chips chips--wrap" role="group" aria-label="Delapan denah">
-        {references.map((r, i) => (
-          <button key={r.short} type="button" className="chip" aria-pressed={picked === i} onClick={() => setPicked(i)}>
-            {r.short}
-          </button>
-        ))}
+      <div className="tabs">
+        <div className="chips tabs__groups" role="group" aria-label="Jenis ruang">
+          {groups.map((g) => (
+            <button key={g.label} type="button" className="chip" aria-pressed={g === group} onClick={() => setPicked(indexOf(g.refs[0]))}>
+              {g.label}
+            </button>
+          ))}
+        </div>
+        <div className="seg" role="group" aria-label={`Denah ${group.label.toLowerCase()}`}>
+          {group.refs.map((short) => (
+            <button key={short} type="button" className="seg__btn" aria-pressed={ref.short === short} onClick={() => setPicked(indexOf(short))}>
+              {short}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="split">
@@ -144,13 +168,18 @@ export default function InspirasiBoard() {
           </h2>
           <ItemList
             label="Barang di denah"
-            rows={legend.items.map((it) => ({
+            rows={legend.items.map((it, i) => ({
               n: it.n,
               name: it.label,
               img: it.img,
               color: it.color,
+              priceText: `${rupiahShort(ranges[i][0])} sampai ${rupiahShort(ranges[i][1])}`,
             }))}
           />
+          <p className="range-total">
+            Semua barang <b>{rupiahShort(low)} sampai {rupiahShort(high)}</b>
+            <span>Kisaran harga toko per 10 Desember 2026.</span>
+          </p>
           <section className="palette" aria-label="Palet warna">
             <h2 className="h2">Palet</h2>
             <ul className="swatches">
