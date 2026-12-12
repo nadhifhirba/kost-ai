@@ -105,6 +105,15 @@ export default function HomePage() {
             Kamar kos kecil, isinya pas.
           </h1>
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
+          <figure className="peek" aria-label={`Pratinjau denah ${label}`}>
+            <div className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
+            <figcaption className="peek__cap">
+              <b>{label}</b>
+              <span>
+                {products.length} barang · <b className="mono">{rupiah(total)}</b>
+              </span>
+            </figcaption>
+          </figure>
         </div>
 
         <div className="pick" role="group" aria-label="Pilihan kamar" data-rest={rest ? 'true' : 'false'}>
@@ -202,7 +211,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="split" aria-label="Pratinjau denah dan belanja">
+      <section className="split split--home" aria-label="Pratinjau denah dan belanja">
         <div className="split__plan">
           <PlanSheet drawing={drawing} plan={planKey} size={chosen} style={style} accentName={color} accentHex={accent?.hex} />
         </div>

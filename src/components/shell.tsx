@@ -276,6 +276,7 @@ export function Cicilan({
     setText(clean);
     const n = Number(clean);
     if (clean && n >= MIN_BUDGET && n <= MAX_BUDGET) setBudget(n);
+    else if (month !== null) onMonth(null);
   };
 
   const byMonth = new Map<number, Installment[]>();
@@ -311,11 +312,11 @@ export function Cicilan({
           />
         </span>
         <p id="budget-note" className={error ? 'cicil__error' : 'cicil__hint'}>
-          {error ?? (months <= 1 ? 'Semua barang bisa dibeli bulan ini.' : `Kamar lengkap pada ${monthLabel(months - 1)}, belanja bertahap ${months} bulan mulai bulan ini.`)}
+          {error ? `${error} Urutan belanja di bawah menunggu angka yang benar.` : (months <= 1 ? 'Semua barang bisa dibeli bulan ini.' : `Kamar lengkap pada ${monthLabel(months - 1)}, belanja bertahap ${months} bulan mulai bulan ini.`)}
         </p>
       </div>
 
-      <div className="cicil__body">
+      <div className="cicil__body" data-stale={error ? 'true' : 'false'} aria-hidden={error ? true : undefined}>
         <figure className="cicil__plan">
           <div dangerouslySetInnerHTML={{ __html: drawing }} />
           <figcaption>{month === null ? 'Semua barang terpasang.' : `Isi kamar pada ${monthLabel(month - 1)}. Kotak putus-putus belum dibeli.`}</figcaption>
@@ -327,7 +328,7 @@ export function Cicilan({
             const wait = m - prev - 1;
             return (
               <li key={m}>
-                <button type="button" className="cicil__step" aria-pressed={month === m} onClick={() => onMonth(month === m ? null : m)}>
+                <button type="button" className="cicil__step" aria-pressed={month === m} disabled={Boolean(error)} onClick={() => onMonth(month === m ? null : m)}>
                   <span className="cicil__when">
                     {monthLabel(m - 1)}
                     {wait > 0 ? <small>setelah menabung {wait + 1} bulan</small> : null}
@@ -347,7 +348,7 @@ export function Cicilan({
           })}
         </ol>
       </div>
-      {month !== null ? (
+      {month !== null && !error ? (
         <button type="button" className="cta cta--line cicil__all" onClick={() => onMonth(null)}>
           Tampilkan denah lengkap
         </button>

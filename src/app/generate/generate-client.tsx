@@ -3,10 +3,16 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { Facts, ItemList, PlanSheet, TotalBar } from '@/components/shell';
-import { planSteps, planSvg } from '@/lib/plan';
-import { buildGeneratedDesign, colorHex, defaultColor, floorFor, useDesignStore, withExtras } from '@/lib/store';
+import type { Route } from 'next';
+import { useMemo, useRef, useState } from 'react';
+import { Facts, ItemList, PlanSheet, TotalBar, useStoreReady } from '@/components/shell';
+import { buildGeneratedDesign, colorHex, defaultColor, seedDesigns, useDesignStore, withExtras, type Design } from '@/lib/store';
+
+const baseNames = (d: Pick<Design, 'products'>) =>
+  d.products
+    .filter((p) => !p.extra)
+    .map((p) => p.name)
+    .join('|');
 
 export default function GenerateClient() {
   const searchParams = useSearchParams();
@@ -14,7 +20,10 @@ export default function GenerateClient() {
   const addDesign = useDesignStore((state) => state.addDesign);
   const extras = useDesignStore((state) => state.extras);
   const clearExtras = useDesignStore((state) => state.clearExtras);
-  const [step, setStep] = useState(0);
+  const designs = useDesignStore((state) => state.designs);
+  const ready = useStoreReady();
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const saving = useRef(false);
 
   const queryKey = searchParams.toString();
   const input = useMemo(
@@ -30,30 +39,27 @@ export default function GenerateClient() {
   const generated = useMemo(() => buildGeneratedDesign(input), [queryKey]);
   const products = useMemo(() => withExtras(generated.products, extras), [generated.products, extras]);
   const total = products.reduce((sum, p) => sum + p.price, 0);
-  const steps = useMemo(() => planSteps(generated.plan), [generated.plan]);
-  const processing = step < steps.length;
-  const progress = Math.round((step / steps.length) * 100);
-  const drawing = useMemo(
-    () =>
-      processing
-        ? planSvg(generated.plan, { floor: floorFor(input.style), accent: colorHex(input.color), size: generated.planSize, upto: step })
-        : generated.drawing,
-    [generated, input.style, input.color, processing, step],
-  );
-
-  useEffect(() => {
-    setStep(0);
-    const tick = window.setInterval(() => {
-      setStep((v) => {
-        if (v + 1 >= steps.length) window.clearInterval(tick);
-        return Math.min(steps.length, v + 1);
-      });
-    }, 280);
-    return () => window.clearInterval(tick);
-  }, [generated.id, steps.length]);
+  const drawing = generated.drawing;
+  const match = useMemo(() => {
+    if (savedId) return designs.find((d) => d.id === savedId);
+    const key = baseNames(generated);
+    return designs.find(
+      (d) =>
+        !seedDesigns.some((seedDesign) => seedDesign.id === d.id) &&
+        d.roomType === generated.roomType &&
+        d.style === generated.style &&
+        d.dimensions === generated.dimensions &&
+        d.color === generated.color &&
+        baseNames(d) === key,
+    );
+  }, [designs, generated, savedId]);
+  const saved = Boolean(savedId || match);
 
   const save = () => {
+    if (saving.current || saved) return;
+    saving.current = true;
     addDesign({ ...generated, products });
+    setSavedId(generated.id);
     clearExtras();
     router.push(`/design/${generated.id}`);
   };
@@ -70,23 +76,14 @@ export default function GenerateClient() {
             {input.roomType} {input.style}
           </h1>
           <p className="lead lead--page">
-            {generated.dimensions}. {processing ? 'Denah sedang digambar.' : 'Denah selesai digambar.'}
+            {generated.dimensions}. Denah dan daftar belanja sudah siap.
           </p>
-        </div>
-        <div className="meter" role="progressbar" aria-label="Progres menggambar denah" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-          <span className="meter__label">
-            {processing ? steps[step] : 'Denah selesai'}
-            <span className="mono">{progress}%</span>
-          </span>
-          <span className="meter__track">
-            <span style={{ transform: `scaleX(${progress / 100})` }} />
-          </span>
         </div>
       </div>
 
       <div className="split">
         <div className="split__plan">
-          <PlanSheet drawing={drawing} plan={generated.plan} size={generated.planSize} busy={processing} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
+          <PlanSheet drawing={drawing} plan={generated.plan} size={generated.planSize} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
           <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
         </div>
         <div className="split__list">
@@ -104,19 +101,26 @@ export default function GenerateClient() {
               price: p.price,
               note: p.extra ? 'Dari halaman Perabot. Tidak digambar di denah.' : undefined,
               accent: p.accent ? colorHex(input.color) : undefined,
-              href: processing ? undefined : p.affiliateUrl,
+              href: p.affiliateUrl,
               linkLabel: `Cari ${p.name} di ${p.shop}`,
             }))}
           />
           <TotalBar label="Total perkiraan" total={total}>
-            <button type="button" className="cta cta--butter" onClick={save} disabled={processing}>
-              <Check size={20} aria-hidden="true" />
-              {processing ? 'Tunggu denahnya' : 'Simpan denah ini'}
-            </button>
+            {saved && match ? (
+              <Link href={`/design/${match.id}` as Route} className="cta cta--line" aria-label="Tersimpan, buka denahnya">
+                <Check size={20} aria-hidden="true" />
+                Tersimpan
+              </Link>
+            ) : (
+              <button type="button" className="cta cta--butter" onClick={save} disabled={!ready || saved}>
+                <Check size={20} aria-hidden="true" />
+                {saved ? 'Tersimpan' : 'Simpan denah ini'}
+              </button>
+            )}
           </TotalBar>
           <p className="fine">
-            {processing
-              ? 'Tautan toko muncul begitu denah selesai digambar.'
+            {saved && match && !savedId
+              ? 'Denah dengan pilihan yang sama sudah ada di daftar tersimpan. Tekan Tersimpan untuk membukanya dan menyusun cicilan.'
               : 'Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana. Simpan denah untuk menyusun cicilan belanja per bulan.'}
           </p>
         </div>
