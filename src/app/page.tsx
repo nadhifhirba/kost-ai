@@ -6,7 +6,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemList, PlanSheet, TotalBar, rupiah } from '@/components/shell';
 import { planLegend, planSvg, tileColor } from '@/lib/plan';
-import { colors, defaultColor, minSize, planForRoom, productsFor, useDesignStore, withExtras } from '@/lib/store';
+import { colors, defaultColor, minSize, paletteFills, planForRoom, productsFor, useDesignStore, withExtras } from '@/lib/store';
 
 const rooms = ['Kamar Tidur', 'Ruang Tamu', 'Dapur Mini', 'Kamar Mandi', 'Area Kerja'] as const;
 const presets = [
@@ -89,10 +89,10 @@ export default function HomePage() {
   const href = `/generate?room=${encodeURIComponent(room)}&dim=${chosen.w}x${chosen.d}&style=${encodeURIComponent(style)}&color=${encodeURIComponent(color)}` as Route;
 
   const drawing = useMemo(
-    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen }),
+    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen, fills: paletteFills(color) }),
     [planKey, style, accent?.hex, chosen.w, chosen.d],
   );
-  const products = useMemo(() => withExtras(productsFor(planKey), extras), [planKey, extras]);
+  const products = useMemo(() => withExtras(productsFor(planKey, paletteFills(color)), extras), [planKey, extras, color]);
   const extraCount = products.filter((p) => p.extra).length;
   const total = products.reduce((sum, p) => sum + p.price, 0);
   const label = planLegend(planKey, chosen).title;

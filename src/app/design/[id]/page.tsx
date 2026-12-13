@@ -6,7 +6,7 @@ import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Cicilan, Facts, ItemList, PlanSheet, TotalBar, useStoreReady } from '@/components/shell';
 import { planSvg } from '@/lib/plan';
-import { colorHex, floorFor, installments, seedDesigns, useDesignStore } from '@/lib/store';
+import { colorHex, floorFor, installments, paletteFills, seedDesigns, useDesignStore } from '@/lib/store';
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
 
@@ -29,6 +29,7 @@ export default function DesignPage() {
       accent: colorHex(design.color),
       size: design.planSize,
       pending,
+      fills: paletteFills(design.color, design.palette),
     });
   }, [design, plan, month]);
 

@@ -27,13 +27,14 @@ export default function GenerateClient() {
       dimensions: searchParams.get('dimensions') ?? searchParams.get('dim') ?? '3x3',
       style: searchParams.get('style') ?? 'Japandi',
       color: searchParams.get('color') ?? defaultColor,
+      palette: (searchParams.get('palette') ?? '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean),
     }),
     [queryKey],
   );
-  const palette = (searchParams.get('palette') ?? '')
-    .split(',')
-    .map((name) => name.trim())
-    .filter(Boolean);
+  const palette = input.palette;
 
   useEffect(() => {
     if (queryKey) setLastQuery(queryKey);

@@ -276,7 +276,7 @@ export const planSteps = (key: PlanKey) => [
 
 export function planSvg(
   key: PlanKey,
-  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number; pending?: number[] } = {},
+  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number; pending?: number[]; fills?: Record<string, string> } = {},
 ): string {
   const spec = resolvePlan(key, options.size);
   const accent = options.accent ?? '#C8B8A8';
@@ -410,7 +410,7 @@ export function planSvg(
       );
       return;
     }
-    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${tileColor(index)}" stroke="${INK}" stroke-width="2.5"/>`);
+    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${options.fills?.[item.short] ?? tileColor(index)}" stroke="${INK}" stroke-width="2.5"/>`);
     if (item.tone === 'accent') {
       const band = Math.min(12, d / 3);
       parts.push(`<rect x="${f(x + 1.25)}" y="${f(y + d - band - 1.25)}" width="${f(w - 2.5)}" height="${f(band)}" fill="${accent}" stroke="${INK}" stroke-opacity="0.5" stroke-width="1"/>`);

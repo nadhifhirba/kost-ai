@@ -24,6 +24,7 @@ export type Design = {
   plan: PlanKey;
   planSize: { w: number; d: number };
   color: string;
+  palette?: string[];
   products: Product[];
   createdAt: string;
 };
@@ -72,6 +73,19 @@ const allColors = [...colors, ...paletteColors];
 
 export const defaultColor = colors[0].name;
 export const colorHex = (name: string) => allColors.find((c) => c.name === name)?.hex ?? colors[0].hex;
+
+const mixHex = (hex: string, other: string, amount: number) => {
+  const read = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const a = read(hex);
+  const b = read(other);
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+};
+
+export const paletteFills = (color: string, palette: string[] = []): Record<string, string> => {
+  const main = colorHex(palette[0] ?? color);
+  const second = palette[1] ? colorHex(palette[1]) : mixHex(main, '#fffdf9', 0.2);
+  return { Kasur: mixHex(main, '#fffdf9', 0.45), Lemari: second };
+};
 
 const floors: Record<string, string> = {
   Minimalis: '#FFFDF9',
@@ -150,13 +164,13 @@ const buyLists: Record<string, Buy[]> = {
   ],
 };
 
-export const productsFor = (planId: PlanKey): Product[] => {
+export const productsFor = (planId: PlanKey, fills: Record<string, string> = {}): Product[] => {
   const labels = planLegend(planId).items;
   return (buyLists[planId] ?? []).map((b) => ({
     ref: b.ref,
     name: labels[b.ref - 1].label,
     img: labels[b.ref - 1].img,
-    color: labels[b.ref - 1].color,
+    color: fills[labels[b.ref - 1].short] ?? labels[b.ref - 1].color,
     accent: labels[b.ref - 1].accent,
     price: b.price,
     affiliateUrl: b.shop === 'Tokopedia' ? tokopediaUrl(b.query) : shopeeUrl(b.query),
@@ -168,10 +182,10 @@ const seed = (planId: PlanKey, input: Omit<Design, 'drawing' | 'plan' | 'planSiz
   ...input,
   color: defaultColor,
   prompt: briefFor(planId, input.style, defaultColor),
-  drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(defaultColor) }),
+  drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(defaultColor), fills: paletteFills(defaultColor) }),
   plan: planId,
   planSize: resolvePlan(planId).size,
-  products: productsFor(planId),
+  products: productsFor(planId, paletteFills(defaultColor)),
 });
 
 export const seedDesigns: Design[] = [
@@ -188,8 +202,10 @@ export const buildGeneratedDesign = (input: {
   dimensions: string;
   style: string;
   color: string;
+  palette?: string[];
 }) => {
   const planId = planForRoom(input.roomType);
+  const fills = paletteFills(input.color, input.palette);
   const plan = PLANS[planId];
   const size = sizeFromDimensions(input.dimensions);
   const drawn = size && size.w >= plan.size.w && size.d >= plan.size.d ? size : plan.size;
@@ -202,11 +218,12 @@ export const buildGeneratedDesign = (input: {
     style: input.style,
     dimensions: label,
     prompt: briefFor(planId, input.style, input.color),
-    drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(input.color), size: drawn }),
+    drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(input.color), size: drawn, fills }),
     plan: planId,
     planSize: drawn,
-    products: productsFor(planId),
+    products: productsFor(planId, fills),
     color: input.color,
+    ...(input.palette?.length ? { palette: input.palette } : {}),
     createdAt: new Date().toISOString(),
   } satisfies Design;
 };
