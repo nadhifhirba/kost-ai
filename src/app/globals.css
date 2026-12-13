@@ -1703,3 +1703,18 @@ button {
     display: none;
   }
 }
+
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, a, summary, [role='button']) {
+  touch-action: manipulation;
+}
+
+@media (max-width: 640px) {
+  :is(input, select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from 'react';
 import { IBM_Plex_Mono, M_PLUS_Rounded_1c } from 'next/font/google';
 import { SiteHeader } from '@/components/shell';
@@ -19,11 +20,14 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Betah' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: 'Betah: isi kamar kosmu',
   description: 'Pilih ukuran, gaya, dan warna. Betah menata perabot di denah berskala dan menghitung belanjaannya dari Tokopedia dan Shopee.',
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
   themeColor: '#F4EEE1',
@@ -33,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" className={`${text.variable} ${mono.variable}`}>
       <body>
+        <SwRegister />
         <a href="#content" className="skip-link">
           Langsung ke isi halaman
         </a>
