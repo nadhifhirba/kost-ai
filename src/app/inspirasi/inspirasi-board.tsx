@@ -6,12 +6,12 @@ import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { ItemList, PlanSheet, rupiahShort } from '@/components/shell';
 import { planLegend, planSvg, type PlanKey } from '@/lib/plan';
-import { defaultColor, minSize, priceRange } from '@/lib/store';
+import { minSize, priceRange } from '@/lib/store';
 
 const palette = {
   walnut: { name: 'Jati tua', hex: '#5C4033' },
   sage: { name: 'Hijau lumut', hex: '#9CAF88' },
-  linen: { name: 'Kapur', hex: '#E8E3DA' },
+  linen: { name: 'Kapur', hex: '#f4f2f0' },
   clay: { name: 'Lempung', hex: '#C4B5A5' },
   stone: { name: 'Batu', hex: '#7A7268' },
   cream: { name: 'Krem', hex: '#FFFDF9' },
@@ -130,7 +130,7 @@ export default function InspirasiBoard() {
   const high = ranges.reduce((sum, r) => sum + r[1], 0);
   const need = minSize(ref.room);
   const dim = `${Math.max(need.w, Math.ceil(legend.size.w))}x${Math.max(need.d, Math.ceil(legend.size.d))}`;
-  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=${dim}&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(defaultColor)}` as Route;
+  const href = `/generate?room=${encodeURIComponent(ref.room)}&dim=${dim}&style=${encodeURIComponent(ref.style)}&color=${encodeURIComponent(ref.swatches[0].name)}&palette=${encodeURIComponent(ref.swatches.map((s) => s.name).join(','))}` as Route;
 
   return (
     <>

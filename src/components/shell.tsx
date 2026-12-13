@@ -132,9 +132,9 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
   );
 }
 
-export function TotalBar({ label, total, children }: { label: string; total: number; children?: ReactNode }) {
+export function TotalBar({ label, total, children, dock = false }: { label: string; total: number; children?: ReactNode; dock?: boolean }) {
   return (
-    <div className="total">
+    <div className={dock ? 'total total--dock' : 'total'}>
       <div>
         <span className="total__label">{label}</span>
         <b className="total__sum">{rupiah(total)}</b>

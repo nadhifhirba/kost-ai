@@ -32,6 +32,8 @@ type DesignState = {
   designs: Design[];
   extras: string[];
   budget: number;
+  lastQuery: string;
+  setLastQuery: (query: string) => void;
   addDesign: (design: Design) => void;
   removeDesign: (id: string) => void;
   clearDesigns: () => void;
@@ -58,8 +60,18 @@ export const colors = [
   { name: 'Eboni', hex: '#151313' },
 ] as const;
 
+export const paletteColors = [
+  { name: 'Jati tua', hex: '#5C4033' },
+  { name: 'Hijau lumut', hex: '#9CAF88' },
+  { name: 'Lempung', hex: '#C4B5A5' },
+  { name: 'Batu', hex: '#7A7268' },
+  { name: 'Krem', hex: '#FFFDF9' },
+] as const;
+
+const allColors = [...colors, ...paletteColors];
+
 export const defaultColor = colors[0].name;
-export const colorHex = (name: string) => colors.find((c) => c.name === name)?.hex ?? colors[0].hex;
+export const colorHex = (name: string) => allColors.find((c) => c.name === name)?.hex ?? colors[0].hex;
 
 const floors: Record<string, string> = {
   Minimalis: '#FFFDF9',
@@ -257,13 +269,27 @@ export const priceRange = (img: string): [number, number] => {
   return PRICE_RANGE[slug] ?? [0, 0];
 };
 
+const baseNames = (d: Pick<Design, 'products'>) =>
+  d.products
+    .filter((p) => !p.extra)
+    .map((p) => p.name)
+    .join('|');
+
+export const sameRoom = (a: Design, b: Pick<Design, 'roomType' | 'style' | 'dimensions' | 'color' | 'products'>) =>
+  a.roomType === b.roomType && a.style === b.style && a.dimensions === b.dimensions && a.color === b.color && baseNames(a) === baseNames(b);
+
+const dedupe = (designs: Design[]) => designs.filter((d, i) => designs.findIndex((other) => sameRoom(other, d)) === i);
+
 export const useDesignStore = create<DesignState>()(
   persist(
     (set) => ({
       designs: seedDesigns,
       extras: [],
       budget: 1500000,
-      addDesign: (design) => set((state) => ({ designs: [design, ...state.designs.filter((d) => d.id !== design.id)] })),
+      lastQuery: '',
+      setLastQuery: (lastQuery) => set({ lastQuery }),
+      addDesign: (design) =>
+        set((state) => ({ designs: [design, ...state.designs.filter((d) => d.id !== design.id && !sameRoom(d, design))] })),
       removeDesign: (id) => set((state) => ({ designs: state.designs.filter((design) => design.id !== id) })),
       clearDesigns: () => set({ designs: seedDesigns }),
       toggleExtra: (name) =>
@@ -275,7 +301,13 @@ export const useDesignStore = create<DesignState>()(
       name: 'betah-denah',
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (state) => ({ designs: state.designs, extras: state.extras, budget: state.budget }),
+      version: 1,
+      migrate: (persisted) => {
+        const state = persisted as Partial<DesignState>;
+        if (Array.isArray(state.designs)) state.designs = dedupe(state.designs);
+        return state as DesignState;
+      },
+      partialize: (state) => ({ designs: state.designs, extras: state.extras, budget: state.budget, lastQuery: state.lastQuery }),
     },
   ),
 );

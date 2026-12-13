@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import type { Route } from 'next';
 import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react';
 import { Tile, rupiah } from '@/components/shell';
 import { catalog, marketplaceSearch, useDesignStore } from '@/lib/store';
@@ -8,6 +9,8 @@ import { catalog, marketplaceSearch, useDesignStore } from '@/lib/store';
 export default function ProdukBoard() {
   const extras = useDesignStore((s) => s.extras);
   const toggleExtra = useDesignStore((s) => s.toggleExtra);
+  const lastQuery = useDesignStore((s) => s.lastQuery);
+  const planHref = `/generate?${lastQuery || 'room=Kamar%20Tidur&dim=3x3&style=Japandi&color=Pasir'}` as Route;
   const added = catalog.filter((p) => extras.includes(p.name));
   const sum = added.reduce((total, p) => total + p.price, 0);
 
@@ -26,7 +29,7 @@ export default function ProdukBoard() {
             <p className="addbar__text">
               <b>{added.length} barang</b> masuk ke daftar belanja denahmu, tambah {rupiah(sum)}.
             </p>
-            <Link href="/" className="cta cta--ink">
+            <Link href={planHref} className="cta cta--ink">
               Lihat di denah
               <ArrowRight size={20} aria-hidden="true" />
             </Link>
@@ -41,9 +44,11 @@ export default function ProdukBoard() {
           const inPlan = extras.includes(p.name);
           return (
             <li key={p.name} className="product">
-              <Tile src={`/products/${p.img}.svg`} color={p.color} alt={p.name} size="lg" />
-              <div className="product__body">
+              <div className="product__head">
+                <Tile src={`/products/${p.img}.svg`} color={p.color} alt={p.name} size="lg" />
                 <h2 className="product__name">{p.name}</h2>
+              </div>
+              <div className="product__body">
                 <p className="product__note">{p.note}</p>
                 <b className="price price--xl">{rupiah(p.price)}</b>
                 <button
@@ -63,11 +68,11 @@ export default function ProdukBoard() {
                     rel="noreferrer"
                     aria-label={`Cari ${p.name} di Tokopedia`}
                   >
-                    Cari di Tokopedia
+                    <span className="verb">Cari di </span>Tokopedia
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                   <a className="ghost" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Shopee`}>
-                    Cari di Shopee
+                    <span className="verb">Cari di </span>Shopee
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>
