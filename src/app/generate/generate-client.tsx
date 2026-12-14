@@ -119,10 +119,13 @@ export default function GenerateClient() {
                 Perbarui<span className="verb"> yang tersimpan</span>
               </button>
             ) : saved && match ? (
-              <Link href={`/design/${match.id}` as Route} className="cta cta--line" aria-label="Tersimpan, buka denahnya">
-                <Check size={20} aria-hidden="true" />
-                Tersimpan
-              </Link>
+              <>
+                {!savedId ? <p className="total__dup">Denah dengan pilihan yang sama sudah ada. Buka lewat Tersimpan.</p> : null}
+                <Link href={`/design/${match.id}` as Route} className="cta cta--line" aria-label="Tersimpan, buka denahnya">
+                  <Check size={20} aria-hidden="true" />
+                  Tersimpan
+                </Link>
+              </>
             ) : (
               <button type="button" className="cta cta--butter" onClick={save} disabled={!ready || saved}>
                 <Check size={20} aria-hidden="true" />
@@ -133,8 +136,6 @@ export default function GenerateClient() {
           <p className="fine">
             {stale
               ? `Denah ini sudah tersimpan dengan total ${rupiah(savedTotal)}, sebelum perabot tambahan masuk. Tekan Perbarui supaya yang tersimpan ikut total ${rupiah(total)}.`
-              : saved && match && !savedId
-              ? 'Denah dengan pilihan yang sama sudah ada di daftar tersimpan. Tekan Tersimpan untuk membukanya dan menyusun cicilan.'
               : 'Harga perkiraan per 10 Desember 2026. Tautan membuka pencarian toko, cek harga akhir di sana. Simpan denah untuk menyusun cicilan belanja per bulan.'}
           </p>
         </div>

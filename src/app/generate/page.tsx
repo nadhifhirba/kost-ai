@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import GenerateClient from './generate-client';
 
 export const metadata: Metadata = {
-  title: 'Denah dan belanja | Betah',
+  title: 'Denah dan belanja',
   description: 'Denah berskala dan daftar belanja dari tipe ruangan, gaya, warna, dan ukuran yang kamu pilih.',
 };
 

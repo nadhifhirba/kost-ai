@@ -105,14 +105,14 @@ export default function HomePage() {
           <h1 id="judul" className="h1">
             Kamar kos kecil, isinya pas.
           </h1>
+          <div className="hero__intro">
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
           <picture className="hero__art">
-            <source media="(min-width: 901px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero-1600.webp"
               srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-              sizes="100vw"
+              sizes="(min-width: 901px) 300px, 100vw"
               width={1600}
               height={900}
               loading="eager"
@@ -121,6 +121,7 @@ export default function HomePage() {
               alt="Denah kamar kos dari atas dengan kasur, meja kerja, kursi, dan lemari, dikelilingi pita meteran yang melingkar."
             />
           </picture>
+          </div>
           <figure className="peek" aria-label={`Pratinjau denah ${label}`}>
             <div className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
             <figcaption className="peek__cap">
@@ -215,14 +216,15 @@ export default function HomePage() {
               <ArrowRight size={20} aria-hidden="true" />
             </Link>
           ) : (
-            <>
+            <div className="make-row">
               <button type="button" className="make" disabled aria-describedby="make-reason">
-                Buat denah
+                Buat denah {room.toLowerCase()}
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
               <p id="make-reason" className="pick__reason">
-                Perbaiki ukuran dulu untuk membuat denah.
+                Perbaiki {w.error ? 'lebar' : 'panjang'} di atas dulu, denah belum bisa dibuat.
               </p>
-            </>
+            </div>
           )}
         </div>
       </section>

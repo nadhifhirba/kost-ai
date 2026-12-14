@@ -284,8 +284,36 @@ button {
 }
 
 @media (min-width: 901px) {
-  .hero__art {
-    display: none;
+  .hero__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 192px;
+    align-items: center;
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  .hero__intro .lead {
+    margin: 0;
+  }
+
+  .hero__art img {
+    width: 192px;
+    height: 160px;
+    aspect-ratio: auto;
+    margin: 0;
+    object-fit: cover;
+    object-position: 96% 50%;
+    background: var(--oat);
+    border-radius: 20px;
+    mix-blend-mode: normal;
+  }
+
+  .hero__intro + .peek {
+    margin-top: 20px;
+  }
+
+  .hero__intro + .peek .peek__plan svg {
+    max-height: 250px;
   }
 }
 
@@ -341,9 +369,12 @@ button {
   float: left;
   width: 92px;
   padding: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--mute);
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-lead);
 }
 
 .pick__row > .chips,
@@ -354,14 +385,27 @@ button {
 
 .pick__hint {
   grid-column: 2;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 
 .pick__reason {
   font-size: 14px;
-  color: var(--clay-deep);
+  color: #8a3417;
   font-weight: 700;
+}
+
+.make-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+}
+
+@media (max-width: 560px) {
+  .make-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chips {
@@ -378,7 +422,7 @@ button {
   min-height: 44px;
   padding: 6px 18px;
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   font-size: 14px;
   font-weight: 700;
@@ -478,7 +522,7 @@ button {
   min-height: 44px;
   padding: 0 14px;
   border: 2px solid var(--ink);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--white);
   font: 500 16px var(--font-data);
   color: var(--ink);
@@ -505,7 +549,7 @@ button {
   min-height: 52px;
   padding: 12px 28px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 800;
   text-align: center;
@@ -530,7 +574,13 @@ button {
   background: var(--clay-hover);
 }
 
-.make:disabled,
+.make:disabled {
+  background: var(--oat-mute);
+  color: var(--ink-lead);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .cta:disabled,
 .cta[aria-disabled="true"] {
   background: transparent;
@@ -1347,6 +1397,15 @@ button {
   margin-bottom: 12px;
 }
 
+.total__dup {
+  flex: 1 1 100%;
+  order: 3;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--butter);
+}
+
 .total__note {
   font-size: 15px;
   font-weight: 700;
@@ -1735,6 +1794,11 @@ button {
     padding: 12px 12px 12px 20px;
     border-radius: 22px;
     box-shadow: 0 0 0 6px var(--paper);
+  }
+
+  .total--dock:has(.total__dup) {
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
 
   .total--dock .total__label {
