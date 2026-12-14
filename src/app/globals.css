@@ -1977,3 +1977,53 @@ body {
     transform: none;
   }
 }
+
+.chip {
+  position: relative;
+}
+
+.chip[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 12px 12px 0;
+  border-color: transparent var(--ink) transparent transparent;
+}
+
+.chip:active:not(:disabled) {
+  background: var(--ink-10);
+  transition-duration: 60ms;
+}
+
+.chip[aria-pressed="true"]:active:not(:disabled) {
+  background: var(--clay);
+}
+
+.make > span {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+
+  .make {
+    min-height: 56px;
+    font-size: 16px;
+  }
+
+  .make__spec {
+    display: none;
+  }
+
+  .nav__link {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+}

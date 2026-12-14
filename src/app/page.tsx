@@ -57,6 +57,29 @@ export default function HomePage() {
   const [color, setColor] = useState<string>(defaultColor);
   const [rest, setRest] = useState(false);
   const colorRow = useRef<HTMLFieldSetElement>(null);
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('betah-pilihan') ?? 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.room === 'string') setRoom(saved.room);
+        if (typeof saved.size === 'string') setSize(saved.size);
+        if (typeof saved.customW === 'string') setCustomW(saved.customW);
+        if (typeof saved.customD === 'string') setCustomD(saved.customD);
+        if (typeof saved.style === 'string') setStyle(saved.style);
+        if (typeof saved.color === 'string') setColor(saved.color);
+      }
+    } catch {}
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem('betah-pilihan', JSON.stringify({ room, size, customW, customD, style, color }));
+    } catch {}
+  }, [restored, room, size, customW, customD, style, color]);
 
   useEffect(() => {
     const row = colorRow.current;
@@ -213,8 +236,10 @@ export default function HomePage() {
           </fieldset>
 
           {valid ? (
-            <Link href={href} className="make">
-              Buat denah {room.toLowerCase()}, {style} {chosen.w}×{chosen.d} m
+            <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m`}>
+              <span>
+                Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m
+              </span>
               <ArrowRight size={20} aria-hidden="true" />
             </Link>
           ) : (
