@@ -6,6 +6,7 @@ import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Cicilan, Facts, ItemList, PlanSheet, TotalBar, useStoreReady } from '@/components/shell';
 import { planSvg } from '@/lib/plan';
+import { Mark } from '@/components/logo';
 import { colorHex, floorFor, installments, paletteFills, seedDesigns, useDesignStore } from '@/lib/store';
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
@@ -22,8 +23,8 @@ export default function DesignPage() {
   const design = useMemo(() => designs.find((d) => d.id === params.id) ?? seedDesigns.find((d) => d.id === params.id), [designs, params.id]);
   const plan = useMemo(() => (design ? installments(design.products, budget) : null), [design, budget]);
   const drawing = useMemo(() => {
-    if (!design || !plan || month === null) return design?.drawing ?? '';
-    const pending = plan.rows.filter((r) => r.month > month && r.ref > 0).map((r) => r.ref - 1);
+    if (!design) return '';
+    const pending = plan && month !== null ? plan.rows.filter((r) => r.month > month && r.ref > 0).map((r) => r.ref - 1) : [];
     return planSvg(design.plan, {
       floor: floorFor(design.style),
       accent: colorHex(design.color),
@@ -40,6 +41,7 @@ export default function DesignPage() {
   if (!design) {
     return (
       <section className="empty">
+        <Mark className="empty__mark" />
         <h1 className="h1 h1--page">Denah ini tidak ada</h1>
         <p className="lead lead--page">Mungkin sudah dihapus dari daftar tersimpan.</p>
         <Link href="/" className="cta cta--ink">
@@ -73,10 +75,10 @@ export default function DesignPage() {
         </div>
       </div>
 
-      <div className="split">
+      <div className="split split--list-first">
         <div className="split__plan">
           <PlanSheet
-            drawing={design.drawing}
+            drawing={drawing}
             plan={design.plan}
             size={design.planSize}
             style={design.style}

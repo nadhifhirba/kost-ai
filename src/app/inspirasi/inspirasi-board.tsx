@@ -17,6 +17,13 @@ const palette = {
   cream: { name: 'Krem', hex: '#FFFDF9' },
 } as const;
 
+const furnitureTone = (hex: string) => {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const light = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  if (light > 0.45) return hex;
+  return `#${rgb.map((v) => Math.round(v + (255 - v) * 0.35).toString(16).padStart(2, '0')).join('')}`;
+};
+
 type Reference = {
   short: string;
   title: string;
@@ -125,6 +132,10 @@ export default function InspirasiBoard() {
   const ref = references[picked];
   const group = groups.find((g) => g.refs.includes(ref.short)) ?? groups[0];
   const legend = planLegend(ref.plan);
+  const fills: Record<string, string> = Object.fromEntries(
+    legend.items.map((it, i) => [it.short, furnitureTone(ref.swatches[i % ref.swatches.length].hex)]),
+  );
+  const accentFill = fills[legend.items.find((it) => it.accent)?.short ?? ''] ?? ref.swatches[0].hex;
   const ranges = legend.items.map((it) => priceRange(it.img));
   const low = ranges.reduce((sum, r) => sum + r[0], 0);
   const high = ranges.reduce((sum, r) => sum + r[1], 0);
@@ -160,7 +171,7 @@ export default function InspirasiBoard() {
 
       <div className="split">
         <div className="split__plan">
-          <PlanSheet drawing={planSvg(ref.plan, { floor: ref.floor, accent: ref.swatches[0].hex })} plan={ref.plan} size={legend.size} style={ref.style} />
+          <PlanSheet drawing={planSvg(ref.plan, { floor: ref.floor, accent: accentFill, fills })} plan={ref.plan} size={legend.size} style={ref.style} />
         </div>
         <div className="split__list">
           <h2 className="h2 h2--row">
@@ -172,7 +183,7 @@ export default function InspirasiBoard() {
               n: it.n,
               name: it.label,
               img: it.img,
-              color: it.color,
+              color: fills[it.short],
               priceText: `${rupiahShort(ranges[i][0])} sampai ${rupiahShort(ranges[i][1])}`,
             }))}
           />

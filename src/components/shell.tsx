@@ -6,6 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { planAccentItems, planLegend, type PlanKey } from '@/lib/plan';
 import { monthLabel, useDesignStore, type Installment } from '@/lib/store';
+import { Mark, Wordmark } from '@/components/logo';
 
 const links = [
   { href: '/', label: 'Atur kamar' },
@@ -18,16 +19,6 @@ export const rupiahShort = (n: number) =>
   n >= 1000000 ? `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n / 1000000)} jt` : `Rp ${Math.round(n / 1000)} rb`;
 
 export const rupiah = (n: number) => `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(n)}`;
-
-function Mark() {
-  return (
-    <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M4 28V15a12 12 0 0 1 24 0v13z" fill="#E7BBA6" />
-      <path d="M10 28V16a6 6 0 0 1 12 0v12z" fill="#F4EEE1" />
-      <path d="M2 28h28" stroke="#33322E" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export function useStoreReady() {
   const [ready, setReady] = useState(false);
@@ -48,8 +39,8 @@ export function SiteHeader() {
     <header className="top">
       <div className="top__row">
         <Link href="/" className="brand" aria-label="Betah, ke beranda">
-          <Mark />
-          Betah
+          <Mark className="mark" />
+          <Wordmark className="brand__word" />
         </Link>
         <Link href="/#tersimpan" className="pill">
           Tersimpan {count}
@@ -97,7 +88,7 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
     <ol className="items" aria-label={label}>
       {rows.map((r) => (
         <li key={r.n} id={`item-${r.n}`} className="item">
-          <Tile src={r.img} color={r.color} size="md" />
+          <Tile src={r.img} color={r.accent ?? r.color} size="md" />
           <div className="item__text">
             <h3 className="item__name">
               <span className="no">{r.n}</span>

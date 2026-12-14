@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import { ArrowRight, Check } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemList, PlanSheet, TotalBar, rupiah } from '@/components/shell';
+import { Mark } from '@/components/logo';
 import { planLegend, planSvg, tileColor } from '@/lib/plan';
 import { colors, defaultColor, minSize, paletteFills, planForRoom, productsFor, useDesignStore, withExtras } from '@/lib/store';
 
@@ -105,6 +106,21 @@ export default function HomePage() {
             Kamar kos kecil, isinya pas.
           </h1>
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
+          <picture className="hero__art">
+            <source media="(min-width: 901px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero-1600.webp"
+              srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+              sizes="100vw"
+              width={1600}
+              height={900}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              alt="Denah kamar kos dari atas dengan kasur, meja kerja, kursi, dan lemari, dikelilingi pita meteran yang melingkar."
+            />
+          </picture>
           <figure className="peek" aria-label={`Pratinjau denah ${label}`}>
             <div className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
             <figcaption className="peek__cap">
@@ -275,7 +291,10 @@ export default function HomePage() {
             })}
           </ul>
         ) : (
-          <p className="fine">Belum ada denah tersimpan. Buat denah, lalu simpan di sini.</p>
+          <div className="saved__empty">
+            <Mark className="empty__mark" />
+            <p className="fine">Belum ada denah tersimpan. Buat denah, lalu simpan di sini.</p>
+          </div>
         )}
       </section>
     </>

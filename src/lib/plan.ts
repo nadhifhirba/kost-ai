@@ -410,11 +410,8 @@ export function planSvg(
       );
       return;
     }
-    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${options.fills?.[item.short] ?? tileColor(index)}" stroke="${INK}" stroke-width="2.5"/>`);
-    if (item.tone === 'accent') {
-      const band = Math.min(12, d / 3);
-      parts.push(`<rect x="${f(x + 1.25)}" y="${f(y + d - band - 1.25)}" width="${f(w - 2.5)}" height="${f(band)}" fill="${accent}" stroke="${INK}" stroke-opacity="0.5" stroke-width="1"/>`);
-    }
+    const fill = item.tone === 'accent' ? accent : options.fills?.[item.short] ?? tileColor(index);
+    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`);
     parts.push(
       `<circle cx="${f(x + w / 2)}" cy="${f(y + d / 2)}" r="18" fill="${INK}"/>`,
       `<text x="${f(x + w / 2)}" y="${f(y + d / 2 + 8)}" text-anchor="middle" font-size="24" font-weight="700" fill="${OAT}">${index + 1}</text>`,
