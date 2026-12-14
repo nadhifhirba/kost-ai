@@ -43,7 +43,7 @@ export function SiteHeader() {
           <Wordmark className="brand__word" />
         </Link>
         <Link href="/#tersimpan" className="pill">
-          Tersimpan {count}
+          Tersimpan <b>{count}</b>
         </Link>
       </div>
       <nav className="nav" aria-label="Navigasi utama">
@@ -143,7 +143,9 @@ export function PlanSheet({
   style,
   accentName,
   accentHex,
+  invalid = false,
 }: {
+  invalid?: boolean;
   drawing: string;
   plan: PlanKey;
   size: { w: number; d: number };
@@ -155,12 +157,13 @@ export function PlanSheet({
   const legend = planLegend(plan, size);
   const fmt = (v: number) => v.toFixed(2).replace('.', ',');
   return (
-    <figure className="sheet" data-drawing={busy ? 'true' : 'false'}>
+    <figure className="sheet" data-drawing={busy ? 'true' : 'false'} data-invalid={invalid ? 'true' : undefined}>
       <figcaption className="sheet__head">
         <h2 className="sheet__title">{legend.title}</h2>
         <span className="mono">Denah lantai · utara di atas</span>
       </figcaption>
       <div className="sheet__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
+      {invalid ? <span className="plan-void">Ukuran belum valid</span> : null}
       <dl className="strip">
         <div className="strip__wide">
           <dt>Catatan</dt>

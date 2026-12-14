@@ -97,6 +97,7 @@ export default function HomePage() {
   const extraCount = products.filter((p) => p.extra).length;
   const total = products.reduce((sum, p) => sum + p.price, 0);
   const label = planLegend(planKey, chosen).title;
+  const drawKey = `${planKey}-${style}-${color}-${chosen.w}x${chosen.d}`;
 
   return (
     <>
@@ -122,12 +123,13 @@ export default function HomePage() {
             />
           </picture>
           </div>
-          <figure className="peek" aria-label={`Pratinjau denah ${label}`}>
-            <div className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
+          <figure className="peek" aria-label={`Pratinjau denah ${label}`} data-invalid={valid ? undefined : 'true'}>
+            <div key={drawKey} className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
+            {valid ? null : <span className="plan-void">Ukuran belum valid</span>}
             <figcaption className="peek__cap">
               <b>{label}</b>
               <span>
-                {products.length} barang · <b className="mono">{rupiah(total)}</b>
+                {products.length} barang · <b key={total} className="mono">{rupiah(total)}</b>
               </span>
             </figcaption>
           </figure>
@@ -218,7 +220,7 @@ export default function HomePage() {
           ) : (
             <div className="make-row">
               <button type="button" className="make" disabled aria-describedby="make-reason">
-                Buat denah {room.toLowerCase()}
+                Buat denah
                 <ArrowRight size={20} aria-hidden="true" />
               </button>
               <p id="make-reason" className="pick__reason">
@@ -231,7 +233,7 @@ export default function HomePage() {
 
       <section className="split split--home" aria-label="Pratinjau denah dan belanja">
         <div className="split__plan">
-          <PlanSheet drawing={drawing} plan={planKey} size={chosen} style={style} accentName={color} accentHex={accent?.hex} />
+          <PlanSheet key={drawKey} invalid={!valid} drawing={drawing} plan={planKey} size={chosen} style={style} accentName={color} accentHex={accent?.hex} />
         </div>
         <div className="split__list">
           <h2 className="h2 h2--row">

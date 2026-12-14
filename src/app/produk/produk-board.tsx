@@ -45,7 +45,7 @@ export default function ProdukBoard() {
           return (
             <li key={p.name} className="product">
               <div className="product__head">
-                <Tile src={`/products/${p.img}.svg`} color={p.color} alt={p.name} size="lg" />
+                <Tile src={`/products/${p.img}.svg`} color="var(--sheet)" alt={p.name} size="lg" />
                 <h2 className="product__name">{p.name}</h2>
               </div>
               <div className="product__body">
