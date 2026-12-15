@@ -130,13 +130,9 @@ button {
   order: 1;
 }
 
-.mark {
-  width: 36px;
-  height: 36px;
-}
-
-.brand__word {
-  height: 23px;
+.brand__lockup {
+  display: block;
+  height: 28px;
   width: auto;
 }
 
@@ -146,8 +142,7 @@ button {
 }
 
 .offline-brand { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; color: var(--ink); }
-.offline-brand__mark { width: 44px; height: 44px; }
-.offline-brand__word { height: 24px; width: auto; }
+.offline-brand__lockup { display: block; height: 32px; width: auto; }
 
 .nav {
   display: flex;
@@ -267,22 +262,6 @@ button {
 
 /* hero + picker */
 
-.hero__art {
-  display: block;
-}
-
-.hero__art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: 80% 50%;
-  margin: 18px 0 4px;
-  border-radius: 6px;
-  mix-blend-mode: multiply;
-}
-
 @media (min-width: 901px) {
   .hero {
     position: relative;
@@ -310,39 +289,12 @@ button {
   }
 
   .hero__copy .peek .peek__plan svg {
-    max-height: 250px;
+    max-height: 340px;
   }
 
-  .hero__art {
-    order: 3;
-    flex: 1 0 auto;
-    display: flex;
-    align-items: flex-end;
-    min-height: 220px;
-    margin: 12px 0 -44px -48px;
-  }
-
-  .hero__art img {
-    width: calc(100% + 48px);
-    max-width: none;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    margin: 0;
-    object-fit: cover;
-    object-position: 70% 50%;
-    border-radius: 0;
-    background: none;
-    mix-blend-mode: multiply;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
-    mask-image: linear-gradient(to bottom, transparent, #000 30%);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__art img {
-    animation: art-in 700ms var(--ease) 80ms both;
-  }
-
   .peek__plan {
     animation: art-in 600ms var(--ease) 220ms both;
   }
@@ -350,11 +302,9 @@ button {
 
 @keyframes art-in {
   from {
-    opacity: 0;
     transform: translateY(14px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

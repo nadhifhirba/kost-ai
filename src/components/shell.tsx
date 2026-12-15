@@ -6,7 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { planAccentItems, planLegend, type PlanKey } from '@/lib/plan';
 import { monthLabel, useDesignStore, type Installment } from '@/lib/store';
-import { Mark, Wordmark } from '@/components/logo';
+import { Lockup } from '@/components/logo';
 
 const links = [
   { href: '/', label: 'Atur kamar' },
@@ -39,8 +39,7 @@ export function SiteHeader() {
     <header className="top">
       <div className="top__row">
         <Link href="/" className="brand" aria-label="Betah, ke beranda">
-          <Mark className="mark" />
-          <Wordmark className="brand__word" />
+          <Lockup className="brand__lockup" />
         </Link>
         <Link href="/#tersimpan" className="pill">
           Tersimpan <b>{count}</b>

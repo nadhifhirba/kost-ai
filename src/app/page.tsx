@@ -131,20 +131,6 @@ export default function HomePage() {
           </h1>
           <div className="hero__intro">
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
-          <picture className="hero__art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hero-1600.webp"
-              srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-              sizes="(min-width: 901px) 300px, 100vw"
-              width={1600}
-              height={900}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              alt="Denah kamar kos dari atas dengan kasur, meja kerja, kursi, dan lemari, dikelilingi pita meteran yang melingkar."
-            />
-          </picture>
           </div>
           <figure className="peek" aria-label={`Pratinjau denah ${label}`} data-invalid={valid ? undefined : 'true'}>
             <div key={drawKey} className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
