@@ -411,10 +411,12 @@ export function planSvg(
       return;
     }
     const fill = item.tone === 'accent' ? accent : options.fills?.[item.short] ?? tileColor(index);
-    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`);
     parts.push(
+      `<g class="plan-piece" style="animation-delay:${index * 70}ms">`,
+      `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`,
       `<circle cx="${f(x + w / 2)}" cy="${f(y + d / 2)}" r="18" fill="${INK}"/>`,
       `<text x="${f(x + w / 2)}" y="${f(y + d / 2 + 8)}" text-anchor="middle" font-size="24" font-weight="700" fill="${OAT}">${index + 1}</text>`,
+      `</g>`,
     );
   });
 

@@ -294,20 +294,6 @@ button {
 
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .peek__plan {
-    animation: art-in 600ms var(--ease) 220ms both;
-  }
-}
-
-@keyframes art-in {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: none;
-  }
-}
 
 .hero {
   display: grid;
@@ -1897,9 +1883,11 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .peek__plan svg,
-  .sheet__plan svg {
-    animation: draft 460ms var(--ease) both;
+  .peek__plan .plan-piece,
+  .sheet__plan .plan-piece {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: settle 320ms var(--ease) both;
   }
 
   .peek__cap b.mono {
@@ -1908,12 +1896,14 @@ body {
   }
 }
 
-@keyframes draft {
+@keyframes settle {
   from {
-    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transform: scale(0.92);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: none;
   }
 }
 
