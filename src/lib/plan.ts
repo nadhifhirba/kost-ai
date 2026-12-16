@@ -224,17 +224,141 @@ export const PLANS = {
 
 export type PlanKey = keyof typeof PLANS;
 
-const resolve = (item: PlanItem, size: { w: number; d: number }) => {
+const resolve = <T extends PlanItem>(item: T, size: { w: number; d: number }) => {
   const anchor = item.anchor ?? 'nw';
   const x = anchor === 'ne' || anchor === 'se' ? size.w - item.x - item.w : item.x;
   const y = anchor === 'sw' || anchor === 'se' ? size.d - item.y - item.d : item.y;
   return { ...item, rx: x, ry: y };
 };
 
-export const resolvePlan = (key: PlanKey, size?: { w: number; d: number }) => {
-  const spec = PLANS[key];
+type Shop = 'Tokopedia' | 'Shopee';
+type Piece = { short: string; img: string; price: number; shop: Shop; query: string };
+export type AddOn = PlanItem & { img: string; price: number; shop: Shop; query: string; fact: string };
+
+const cm = (value: number) => Math.round(value * 100);
+
+const SPOT: Partial<Record<string, { x: number; y: number; anchor: Anchor; w: number; d: number }>> = {
+  tidur: { x: 0.12, y: 0.2, anchor: 'ne', w: 0.35, d: 0.35 },
+  tamu: { x: 0.15, y: 0.15, anchor: 'ne', w: 0.4, d: 0.4 },
+  dapur: { x: 0.15, y: 1.65, anchor: 'ne', w: 0.3, d: 0.4 },
+  kerja: { x: 0.15, y: 0.15, anchor: 'ne', w: 0.35, d: 0.35 },
+  mandi: { x: 0.15, y: 0.62, anchor: 'nw', w: 0.3, d: 0.3 },
+};
+
+const STYLE_PIECE: Record<string, { dry: Piece; wet: Piece } | undefined> = {
+  Minimalis: undefined,
+  Japandi: {
+    dry: { short: 'Lampu kertas', img: 'lampu-meja', price: 249000, shop: 'Tokopedia', query: 'lampu lantai kertas washi' },
+    wet: { short: 'Bangku kayu', img: 'nakas', price: 189000, shop: 'Tokopedia', query: 'bangku kayu pendek' },
+  },
+  Industrial: {
+    dry: { short: 'Rak besi', img: 'rak-besi', price: 299000, shop: 'Shopee', query: 'rak besi hitam kecil 3 susun' },
+    wet: { short: 'Rak besi', img: 'rak-besi', price: 299000, shop: 'Shopee', query: 'rak besi hitam kecil 3 susun' },
+  },
+  Skandinavia: {
+    dry: { short: 'Pot tanaman', img: 'tanaman', price: 129000, shop: 'Shopee', query: 'pot tanaman hias putih' },
+    wet: { short: 'Pot tanaman', img: 'tanaman', price: 129000, shop: 'Shopee', query: 'pot tanaman hias putih kecil' },
+  },
+  Bohemia: {
+    dry: { short: 'Keranjang rotan', img: 'keranjang', price: 159000, shop: 'Shopee', query: 'keranjang rotan anyaman' },
+    wet: { short: 'Keranjang rotan', img: 'keranjang', price: 159000, shop: 'Shopee', query: 'keranjang rotan anyaman kecil' },
+  },
+  Modern: {
+    dry: { short: 'Lampu lantai', img: 'lampu-meja', price: 389000, shop: 'Tokopedia', query: 'lampu lantai minimalis hitam' },
+    wet: { short: 'Rak sudut', img: 'rak-gantung', price: 219000, shop: 'Tokopedia', query: 'rak sudut stainless' },
+  },
+};
+
+export const STYLE_FACTOR: Record<string, number> = {
+  Minimalis: 1,
+  Japandi: 1.12,
+  Industrial: 0.94,
+  Skandinavia: 1.06,
+  Bohemia: 0.9,
+  Modern: 1.18,
+};
+
+const ROOMY: Partial<Record<string, (PlanItem & { img: string; price: number; shop: Shop; query: string })[]>> = {
+  tidur: [
+    { short: 'Rak buku', label: '', w: 0.3, d: 0.8, x: 0.15, y: 0.15, anchor: 'se', img: 'rak-buku', price: 359000, shop: 'Shopee', query: 'rak buku 30x80' },
+    { short: 'Kursi santai', label: '', w: 0.6, d: 0.6, x: 0.15, y: 0.7, anchor: 'sw', img: 'kursi', price: 649000, shop: 'Tokopedia', query: 'kursi santai kecil' },
+  ],
+  tamu: [
+    { short: 'Kursi baca', label: '', w: 0.6, d: 0.6, x: 0.15, y: 0.7, anchor: 'ne', img: 'kursi', price: 689000, shop: 'Tokopedia', query: 'kursi baca empuk' },
+    { short: 'Meja samping', label: '', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'se', img: 'nakas', price: 199000, shop: 'Shopee', query: 'meja samping sofa 40 cm' },
+  ],
+  dapur: [
+    { short: 'Meja makan', label: '', w: 0.7, d: 0.7, x: 0.15, y: 0.15, anchor: 'sw', img: 'meja', price: 549000, shop: 'Tokopedia', query: 'meja makan kecil 70x70' },
+    { short: 'Rak piring', label: '', w: 0.4, d: 0.6, x: 0.15, y: 1.0, anchor: 'nw', img: 'rak-bumbu', price: 239000, shop: 'Shopee', query: 'rak piring susun 40 cm' },
+  ],
+  kerja: [
+    { short: 'Rak buku', label: '', w: 0.3, d: 0.8, x: 0.15, y: 0.9, anchor: 'nw', img: 'rak-buku', price: 359000, shop: 'Shopee', query: 'rak buku 30x80' },
+    { short: 'Lampu meja', label: '', w: 0.3, d: 0.3, x: 0.15, y: 0.15, anchor: 'se', img: 'lampu-meja', price: 189000, shop: 'Tokopedia', query: 'lampu meja kerja' },
+  ],
+  mandi: [
+    { short: 'Lemari handuk', label: '', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'sw', img: 'lemari', price: 429000, shop: 'Tokopedia', query: 'lemari handuk kamar mandi kecil' },
+    { short: 'Keranjang cucian', label: '', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'se', img: 'keranjang', price: 149000, shop: 'Shopee', query: 'keranjang cucian 40 cm' },
+  ],
+};
+
+const SIDE: Record<Anchor, string> = { nw: 'sisi barat laut', ne: 'sisi timur laut', sw: 'sisi barat daya', se: 'sisi tenggara' };
+
+type Box = { rx: number; ry: number; w: number; d: number };
+const clash = (a: Box, b: Box) => a.rx < b.rx + b.w - 0.01 && b.rx < a.rx + a.w - 0.01 && a.ry < b.ry + b.d - 0.01 && b.ry < a.ry + a.d - 0.01;
+
+const doorZone = (door: Opening, size: { w: number; d: number }): Box => {
+  if (door.wall === 's') return { rx: door.at, ry: size.d - door.width, w: door.width, d: door.width };
+  if (door.wall === 'n') return { rx: door.at, ry: 0, w: door.width, d: door.width };
+  if (door.wall === 'w') return { rx: 0, ry: door.at, w: door.width, d: door.width };
+  return { rx: size.w - door.width, ry: door.at, w: door.width, d: door.width };
+};
+
+export const resolvePlan = (key: PlanKey, size?: { w: number; d: number }, style?: string) => {
+  const spec: PlanSpec = PLANS[key];
   const room = size && size.w >= spec.size.w && size.d >= spec.size.d ? size : spec.size;
-  return { ...spec, size: room, items: spec.items.map((item) => resolve(item, room)) };
+  const items: (ReturnType<typeof resolve<PlanItem>> & Partial<AddOn>)[] = spec.items.map((item) => resolve(item, room));
+  const taken: Box[] = [...items, doorZone(spec.door, room)];
+  const added: AddOn[] = [];
+  const place = (item: AddOn) => {
+    const at = resolve(item, room);
+    if (at.rx < 0 || at.ry < 0 || at.rx + at.w > room.w + 0.001 || at.ry + at.d > room.d + 0.001) return;
+    if (taken.some((box) => clash(at, box))) return;
+    taken.push(at);
+    items.push(at);
+    added.push(item);
+  };
+
+  const spot = SPOT[key];
+  const kit = style ? STYLE_PIECE[style] : undefined;
+  if (spot && kit && style) {
+    const piece = key === 'mandi' || key === 'dapur' ? kit.wet : kit.dry;
+    place({
+      ...piece,
+      ...spot,
+      label: `${piece.short} ${cm(spot.w)}×${cm(spot.d)}`,
+      tone: 'line',
+      fact: `Pelengkap gaya ${style}, di ${SIDE[spot.anchor]}.`,
+    });
+  }
+
+  if (room.w * room.d > spec.size.w * spec.size.d) {
+    for (const extra of ROOMY[key] ?? []) {
+      place({
+        ...extra,
+        label: `${extra.short} ${cm(extra.w)}×${cm(extra.d)}`,
+        tone: 'line',
+        fact: `Muat karena kamar lebih luas dari ${meters(spec.size.w)}×${meters(spec.size.d)} m. Letaknya di ${SIDE[extra.anchor ?? 'nw']}.`,
+      });
+    }
+  }
+
+  const base = spec.items.length;
+  const facts = [
+    ...spec.facts.filter((fact) => fact.n),
+    ...added.map((item, index) => ({ n: base + index + 1, text: item.fact })),
+    ...spec.facts.filter((fact) => !fact.n),
+  ];
+  return { ...spec, size: room, items, facts, added };
 };
 
 type Span = { a: number; b: number };
@@ -252,15 +376,15 @@ const spans = (length: number, holes: Span[]): Span[] => {
 
 export type PlanLegendItem = { n: number; short: string; label: string; w: number; d: number; img: string; color: string; accent: boolean };
 
-export const planLegend = (key: PlanKey, size?: { w: number; d: number }) => {
-  const spec = resolvePlan(key, size);
+export const planLegend = (key: PlanKey, size?: { w: number; d: number }, style?: string) => {
+  const spec = resolvePlan(key, size, style);
   return {
     room: spec.room,
     size: spec.size,
     area: meters(Number((spec.size.w * spec.size.d).toFixed(1))),
     title: `${spec.room} ${meters(spec.size.w)}×${meters(spec.size.d)} m`,
     facts: spec.facts,
-    items: spec.items.map((item, index): PlanLegendItem => ({ n: index + 1, short: item.short, label: item.label, w: Math.round(item.w * 100), d: Math.round(item.d * 100), img: imageFor(key, item.short), color: tileColor(index), accent: item.tone === 'accent' })),
+    items: spec.items.map((item, index): PlanLegendItem => ({ n: index + 1, short: item.short, label: item.label, w: Math.round(item.w * 100), d: Math.round(item.d * 100), img: item.img ? `/products/${item.img}.svg` : imageFor(key, item.short), color: tileColor(index), accent: item.tone === 'accent' })),
   };
 };
 
@@ -276,9 +400,9 @@ export const planSteps = (key: PlanKey) => [
 
 export function planSvg(
   key: PlanKey,
-  options: { floor?: string; accent?: string; size?: { w: number; d: number }; upto?: number; pending?: number[]; fills?: Record<string, string> } = {},
+  options: { floor?: string; accent?: string; size?: { w: number; d: number }; style?: string; upto?: number; pending?: number[]; fills?: Record<string, string> } = {},
 ): string {
-  const spec = resolvePlan(key, options.size);
+  const spec = resolvePlan(key, options.size, options.style);
   const accent = options.accent ?? '#C8B8A8';
   const floor = options.floor ?? PAPER;
 

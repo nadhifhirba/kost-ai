@@ -91,7 +91,7 @@ export default function GenerateClient() {
       <div className="split">
         <div className="split__plan">
           <PlanSheet drawing={drawing} plan={generated.plan} size={generated.planSize} style={input.style} accentName={input.color} accentHex={colorHex(input.color)} />
-          <Facts plan={generated.plan} size={generated.planSize} accentName={input.color} />
+          <Facts plan={generated.plan} size={generated.planSize} style={input.style} accentName={input.color} />
         </div>
         <div className="split__list">
           <h2 className="h2 h2--row">

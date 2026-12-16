@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { PLANS, planLegend, planSvg, resolvePlan, type PlanKey } from './plan';
+import { PLANS, STYLE_FACTOR, planLegend, planSvg, resolvePlan, type PlanKey } from './plan';
 
 export type Product = {
   name: string;
@@ -164,28 +164,49 @@ const buyLists: Record<string, Buy[]> = {
   ],
 };
 
-export const productsFor = (planId: PlanKey, fills: Record<string, string> = {}): Product[] => {
-  const labels = planLegend(planId).items;
-  return (buyLists[planId] ?? []).map((b) => ({
+const priced = (price: number, style?: string) => {
+  const factor = style ? STYLE_FACTOR[style] ?? 1 : 1;
+  return factor === 1 ? price : Math.round((price * factor) / 10000) * 10000 - 1000;
+};
+
+export const productsFor = (planId: PlanKey, fills: Record<string, string> = {}, size?: { w: number; d: number }, style?: string): Product[] => {
+  const labels = planLegend(planId, size, style).items;
+  const word = style ? ` ${style.toLowerCase()}` : '';
+  const link = (shop: Product['shop'], query: string) => (shop === 'Tokopedia' ? tokopediaUrl(query) : shopeeUrl(query));
+  const base = (buyLists[planId] ?? []).map((b) => ({
     ref: b.ref,
     name: labels[b.ref - 1].label,
     img: labels[b.ref - 1].img,
     color: fills[labels[b.ref - 1].short] ?? labels[b.ref - 1].color,
     accent: labels[b.ref - 1].accent,
-    price: b.price,
-    affiliateUrl: b.shop === 'Tokopedia' ? tokopediaUrl(b.query) : shopeeUrl(b.query),
+    price: priced(b.price, style),
+    affiliateUrl: link(b.shop, `${b.query}${word}`),
     shop: b.shop,
   }));
+  const added = resolvePlan(planId, size, style).added.map((item, index) => {
+    const ref = PLANS[planId].items.length + index + 1;
+    return {
+      ref,
+      name: labels[ref - 1].label,
+      img: labels[ref - 1].img,
+      color: labels[ref - 1].color,
+      accent: false,
+      price: priced(item.price, style),
+      affiliateUrl: link(item.shop, `${item.query}${word}`),
+      shop: item.shop,
+    };
+  });
+  return [...base, ...added];
 };
 
 const seed = (planId: PlanKey, input: Omit<Design, 'drawing' | 'plan' | 'planSize' | 'prompt' | 'products' | 'color'>): Design => ({
   ...input,
   color: defaultColor,
   prompt: briefFor(planId, input.style, defaultColor),
-  drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(defaultColor), fills: paletteFills(defaultColor) }),
+  drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(defaultColor), style: input.style, fills: paletteFills(defaultColor) }),
   plan: planId,
   planSize: resolvePlan(planId).size,
-  products: productsFor(planId, paletteFills(defaultColor)),
+  products: productsFor(planId, paletteFills(defaultColor), undefined, input.style),
 });
 
 export const seedDesigns: Design[] = [
@@ -218,10 +239,10 @@ export const buildGeneratedDesign = (input: {
     style: input.style,
     dimensions: label,
     prompt: briefFor(planId, input.style, input.color),
-    drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(input.color), size: drawn, fills }),
+    drawing: planSvg(planId, { floor: floorFor(input.style), accent: colorHex(input.color), size: drawn, style: input.style, fills }),
     plan: planId,
     planSize: drawn,
-    products: productsFor(planId, fills),
+    products: productsFor(planId, fills, drawn, input.style),
     color: input.color,
     ...(input.palette?.length ? { palette: input.palette } : {}),
     createdAt: new Date().toISOString(),
@@ -318,10 +339,12 @@ export const useDesignStore = create<DesignState>()(
       name: 'betah-denah',
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      version: 1,
+      version: 2,
       migrate: (persisted) => {
         const state = persisted as Partial<DesignState>;
-        if (Array.isArray(state.designs)) state.designs = dedupe(state.designs);
+        if (Array.isArray(state.designs)) {
+          state.designs = dedupe(state.designs.map((d) => seedDesigns.find((seedDesign) => seedDesign.id === d.id) ?? d));
+        }
         return state as DesignState;
       },
       partialize: (state) => ({ designs: state.designs, extras: state.extras, budget: state.budget, lastQuery: state.lastQuery }),

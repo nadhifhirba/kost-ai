@@ -58,6 +58,8 @@ export default function HomePage() {
   const [rest, setRest] = useState(false);
   const colorRow = useRef<HTMLFieldSetElement>(null);
   const [restored, setRestored] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const newest = useMemo(() => [...designs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [designs]);
 
   useEffect(() => {
     try {
@@ -113,10 +115,10 @@ export default function HomePage() {
   const href = `/generate?room=${encodeURIComponent(room)}&dim=${chosen.w}x${chosen.d}&style=${encodeURIComponent(style)}&color=${encodeURIComponent(color)}` as Route;
 
   const drawing = useMemo(
-    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen, fills: paletteFills(color) }),
+    () => planSvg(planKey, { floor: floors[style] ?? floors.Minimalis, accent: accent?.hex, size: chosen, style, fills: paletteFills(color) }),
     [planKey, style, accent?.hex, chosen.w, chosen.d],
   );
-  const products = useMemo(() => withExtras(productsFor(planKey, paletteFills(color)), extras), [planKey, extras, color]);
+  const products = useMemo(() => withExtras(productsFor(planKey, paletteFills(color), chosen, style), extras), [planKey, extras, color, chosen.w, chosen.d, style]);
   const extraCount = products.filter((p) => p.extra).length;
   const total = products.reduce((sum, p) => sum + p.price, 0);
   const label = planLegend(planKey, chosen).title;
@@ -138,7 +140,7 @@ export default function HomePage() {
             <figcaption className="peek__cap">
               <b>{label}</b>
               <span>
-                {products.length} barang · <b key={total} className="mono">{rupiah(total)}</b>
+                {products.length} barang · <b className="mono">{rupiah(total)}</b>
               </span>
             </figcaption>
           </figure>
@@ -284,8 +286,8 @@ export default function HomePage() {
           Denah tersimpan
         </h2>
         {designs.length ? (
-          <ul className="saved__grid">
-            {designs.slice(0, 6).map((x, i) => {
+          <ul className="saved__grid" id="tersimpan-daftar">
+            {newest.slice(0, showAll ? newest.length : 3).map((x, i) => {
               const sum = x.products.reduce((s, p) => s + p.price, 0);
               return (
                 <li key={x.id}>
@@ -305,7 +307,13 @@ export default function HomePage() {
               );
             })}
           </ul>
-        ) : (
+        ) : null}
+        {newest.length > 3 ? (
+          <button type="button" className="cta cta--line saved__more" aria-expanded={showAll} aria-controls="tersimpan-daftar" onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'Tampilkan 3 terbaru' : `Lihat semua (${newest.length})`}
+          </button>
+        ) : null}
+        {designs.length ? null : (
           <div className="saved__empty">
             <Mark className="empty__mark" />
             <p className="fine">Belum ada denah tersimpan. Buat denah, lalu simpan di sini.</p>

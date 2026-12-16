@@ -5,11 +5,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Cicilan, Facts, ItemList, PlanSheet, TotalBar, useStoreReady } from '@/components/shell';
-import { planSvg } from '@/lib/plan';
+import { PLANS, planSvg } from '@/lib/plan';
 import { Mark } from '@/components/logo';
-import { colorHex, floorFor, installments, paletteFills, seedDesigns, useDesignStore } from '@/lib/store';
+import { colorHex, floorFor, installments, paletteFills, seedDesigns, useDesignStore, type Design } from '@/lib/store';
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+
+const kitted = (design: Design) => design.products.filter((p) => !p.extra && (p.ref ?? 0) > 0).length > PLANS[design.plan].items.length;
 
 export default function DesignPage() {
   const params = useParams<{ id: string }>();
@@ -26,6 +28,7 @@ export default function DesignPage() {
     if (!design) return '';
     const pending = plan && month !== null ? plan.rows.filter((r) => r.month > month && r.ref > 0).map((r) => r.ref - 1) : [];
     return planSvg(design.plan, {
+      style: kitted(design) ? design.style : undefined,
       floor: floorFor(design.style),
       accent: colorHex(design.color),
       size: design.planSize,
@@ -85,7 +88,7 @@ export default function DesignPage() {
             accentName={design.color}
             accentHex={colorHex(design.color)}
           />
-          <Facts plan={design.plan} size={design.planSize} accentName={design.color} />
+          <Facts plan={design.plan} size={design.planSize} style={kitted(design) ? design.style : undefined} accentName={design.color} />
         </div>
         <div className="split__list">
           <h2 className="h2 h2--row">

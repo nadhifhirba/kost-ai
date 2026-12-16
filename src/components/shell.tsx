@@ -202,8 +202,8 @@ export function PlanSheet({
   );
 }
 
-export function Facts({ plan, size, accentName }: { plan: PlanKey; size: { w: number; d: number }; accentName?: string }) {
-  const legend = planLegend(plan, size);
+export function Facts({ plan, size, style, accentName }: { plan: PlanKey; size: { w: number; d: number }; style?: string; accentName?: string }) {
+  const legend = planLegend(plan, size, style);
   const accent = planAccentItems(plan);
   return (
     <section className="facts" aria-label="Cek muat">
