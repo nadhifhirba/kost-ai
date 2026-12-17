@@ -848,6 +848,21 @@ button {
   display: none;
 }
 
+.item__shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -12px 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.item__shop:hover {
+  text-decoration-thickness: 2px;
+}
+
 .item__accent {
   display: inline-flex;
   align-items: center;
@@ -1193,12 +1208,21 @@ button {
   .nav {
     order: 4;
     flex: 1 0 100%;
-    margin: 0 -6px;
+    margin: 0 calc(var(--edge) * -1);
+    padding: 0 calc(var(--edge) - 8px);
     gap: 0;
     justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav__link {
+    flex: none;
     padding: 0 8px;
     font-size: 15px;
   }

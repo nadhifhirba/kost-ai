@@ -86,7 +86,7 @@ export default function HomePage() {
   useEffect(() => {
     const row = colorRow.current;
     if (!row) return;
-    const watch = new IntersectionObserver(([entry]) => setRest(entry.isIntersecting));
+    const watch = new IntersectionObserver(([entry]) => setRest(entry.isIntersecting), { rootMargin: '0px 0px 120px 0px' });
     watch.observe(row);
     return () => watch.disconnect();
   }, []);
@@ -263,6 +263,9 @@ export default function HomePage() {
               price: p.price,
               note: p.extra ? 'Dari halaman Perabot. Tidak digambar di denah.' : undefined,
               accent: p.accent ? accent?.hex : undefined,
+              href: p.affiliateUrl,
+              linkLabel: `Cari ${p.name} di ${p.shop}`,
+              button: false,
             }))}
           />
           <TotalBar label="Total perkiraan" total={total}>

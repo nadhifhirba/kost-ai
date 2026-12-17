@@ -60,18 +60,18 @@ export const PLANS = {
     items: [
       { short: 'Kasur', label: 'Kasur 120×200', w: 1.2, d: 2, x: 0.15, y: 0.15, tone: 'clay' },
       { short: 'Lemari', label: 'Lemari 60×180', w: 0.6, d: 1.8, x: 0.15, y: 0.9, anchor: 'ne', tone: 'blue' },
-      { short: 'Meja lipat', label: 'Meja lipat 100×45', w: 1, d: 0.45, x: 1.45, y: 0.15, tone: 'accent' },
-      { short: 'Nakas', label: 'Nakas 40×40', w: 0.4, d: 0.4, x: 0.15, y: 0.15, anchor: 'sw', tone: 'line' },
+      { short: 'Meja lipat', label: 'Meja lipat 100×45', w: 1, d: 0.45, x: 1.85, y: 0.15, tone: 'accent' },
+      { short: 'Nakas', label: 'Nakas 40×40', w: 0.4, d: 0.4, x: 1.4, y: 0.15, tone: 'line' },
     ],
     notes: [
       'Kasur 120×200 rapat ke dinding barat, kepala di utara, dan menyisakan 85 cm di kaki kasur untuk jalur ke pintu.',
-      'Lemari 60 cm di dinding timur, meja 1 m di bawah jendela, nakas di sudut barat daya.',
+      'Lemari 60 cm di dinding timur, meja 1 m di bawah jendela, nakas di samping kepala kasur.',
     ],
     facts: [
       { n: 1, text: 'Di sisi barat, kepala di utara. Kaki kasur menyisakan 85 cm ke pintu.' },
       { n: 2, text: 'Sisi timur, 90 cm dari kasur. Pintu lemari membuka 30 cm, jadi jalur tersisa 60 cm.' },
       { n: 3, text: 'Di bawah jendela utara, lebar 100 cm. Dilipat saat tidak dipakai.' },
-      { n: 4, text: 'Sudut barat daya, di luar ayunan pintu 80 cm.' },
+      { n: 4, text: 'Di samping kepala kasur, terjangkau tangan dari bantal.' },
       {  text: 'Pintu membuka ke dalam dan tidak menyentuh kasur atau nakas.' },
     ],
   },
@@ -238,7 +238,7 @@ export type AddOn = PlanItem & { img: string; price: number; shop: Shop; query: 
 const cm = (value: number) => Math.round(value * 100);
 
 const SPOT: Partial<Record<string, { x: number; y: number; anchor: Anchor; w: number; d: number }>> = {
-  tidur: { x: 0.12, y: 0.2, anchor: 'ne', w: 0.35, d: 0.35 },
+  tidur: { x: 0.12, y: 0.2, anchor: 'sw', w: 0.35, d: 0.35 },
   tamu: { x: 0.15, y: 0.15, anchor: 'ne', w: 0.4, d: 0.4 },
   dapur: { x: 0.15, y: 1.65, anchor: 'ne', w: 0.3, d: 0.4 },
   kerja: { x: 0.15, y: 0.15, anchor: 'ne', w: 0.35, d: 0.35 },
