@@ -88,7 +88,7 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
     <ol className="items" aria-label={label}>
       {rows.map((r) => (
         <li key={r.n} id={`item-${r.n}`} className="item">
-          <Tile src={r.img} color={r.accent ?? r.color} size="md" />
+          <Tile src={r.img} color={r.color} size="md" />
           <div className="item__text">
             <h3 className="item__name">
               <span className="no">{r.n}</span>

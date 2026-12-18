@@ -534,10 +534,13 @@ export function planSvg(
       );
       return;
     }
-    const fill = item.tone === 'accent' ? accent : options.fills?.[item.short] ?? tileColor(index);
+    const band = Math.min(12, d / 3);
     parts.push(
       `<g class="plan-piece" style="animation-delay:${index * 70}ms">`,
-      `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`,
+      `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(d)}" rx="6" fill="${options.fills?.[item.short] ?? tileColor(index)}" stroke="${INK}" stroke-width="2.5"/>`,
+      item.tone === 'accent'
+        ? `<rect x="${f(x + 1.25)}" y="${f(y + d - band - 1.25)}" width="${f(w - 2.5)}" height="${f(band)}" fill="${accent}" stroke="${INK}" stroke-opacity="0.5" stroke-width="1"/>`
+        : '',
       `<circle cx="${f(x + w / 2)}" cy="${f(y + d / 2)}" r="18" fill="${INK}"/>`,
       `<text x="${f(x + w / 2)}" y="${f(y + d / 2 + 8)}" text-anchor="middle" font-size="24" font-weight="700" fill="${OAT}">${index + 1}</text>`,
       `</g>`,
