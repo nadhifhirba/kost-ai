@@ -164,7 +164,7 @@ export default function HomePage() {
               {presets.map((s) => {
                 const small = s.w < need.w || s.d < need.d;
                 return (
-                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} disabled={small} aria-describedby={small ? 'size-hint' : undefined} onClick={() => setSize(s.id)}>
+                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} aria-disabled={small ? true : undefined} aria-describedby={small ? 'size-hint' : undefined} onClick={() => (small ? undefined : setSize(s.id))}>
                     {s.label}
                   </button>
                 );
@@ -224,9 +224,12 @@ export default function HomePage() {
           </fieldset>
 
           {valid ? (
-            <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m`}>
-              <span>
+            <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m, ${products.length} barang ${rupiah(total)}`}>
+              <span className="make__long">
                 Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m
+              </span>
+              <span className="make__short">
+                Buat denah, <span className="mono">{rupiah(total)}</span>
               </span>
               <ArrowRight size={20} aria-hidden="true" />
             </Link>

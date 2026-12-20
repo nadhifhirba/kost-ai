@@ -571,7 +571,7 @@ export function planSvg(
     `<text x="${f(nx)}" y="${f(oy - 10)}" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">U</text>`,
   );
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-mono),'IBM Plex Mono',ui-monospace,monospace" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter, perabot bernomor">${layers
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sheetW} ${sheetH}" style="font-family:var(--font-mono),'IBM Plex Mono',ui-monospace,monospace" role="img" aria-label="Denah ${esc(spec.room)} ${meters(spec.size.w)} kali ${meters(spec.size.d)} meter. ${spec.items.map((item, index) => `${index + 1}, ${esc(item.label)}`).join('; ')}.">${layers
     .slice(0, upto + 1)
     .map((group, i) => (i === upto && upto < layers.length - 1 ? `<g class="plan-new">${group.join('')}</g>` : group.join('')))
     .join('')}</svg>`;

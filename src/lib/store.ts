@@ -81,9 +81,11 @@ const mixHex = (hex: string, other: string, amount: number) => {
   return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
 };
 
+const WARDROBE = '#B9CAD6';
+
 export const paletteFills = (color: string, palette: string[] = []): Record<string, string> => {
   const main = colorHex(palette[0] ?? color);
-  const second = palette[1] ? colorHex(palette[1]) : mixHex(main, '#fffdf9', 0.2);
+  const second = palette[1] ? colorHex(palette[1]) : WARDROBE;
   return { Kasur: mixHex(main, '#fffdf9', 0.45), Lemari: second };
 };
 

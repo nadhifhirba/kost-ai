@@ -1989,3 +1989,36 @@ body {
     gap: 8px 10px;
   }
 }
+
+.chip[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.chip[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+.make__short {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .make__long {
+    display: none;
+  }
+
+  .make__short {
+    display: inline;
+  }
+}
+
+.cicil__field input {
+  align-self: stretch;
+  min-height: 48px;
+}
+
+.remove > .cta--line {
+  color: #9b4a31;
+}
