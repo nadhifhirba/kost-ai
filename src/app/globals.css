@@ -1280,10 +1280,6 @@ button {
     grid-column: 1;
   }
 
-  .pick[data-rest="true"] .make {
-    position: static;
-  }
-
   .split {
     grid-template-columns: 1fr;
     margin-top: 20px;
@@ -1914,6 +1910,10 @@ body {
     animation: settle 320ms var(--ease) both;
   }
 
+  [data-still="true"] .plan-piece {
+    animation: none;
+  }
+
 }
 
 @keyframes settle {
@@ -2021,4 +2021,26 @@ body {
 
 .remove > .cta--line {
   color: #9b4a31;
+}
+
+.jump {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 2px 0 -8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .split__plan {
+    scroll-margin-top: 16px;
+  }
 }

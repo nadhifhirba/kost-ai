@@ -55,8 +55,6 @@ export default function HomePage() {
   const [customD, setCustomD] = useState('3');
   const [style, setStyle] = useState<string>('Japandi');
   const [color, setColor] = useState<string>(defaultColor);
-  const [rest, setRest] = useState(false);
-  const colorRow = useRef<HTMLFieldSetElement>(null);
   const [restored, setRestored] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const newest = useMemo(() => [...designs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [designs]);
@@ -82,14 +80,6 @@ export default function HomePage() {
       sessionStorage.setItem('betah-pilihan', JSON.stringify({ room, size, customW, customD, style, color }));
     } catch {}
   }, [restored, room, size, customW, customD, style, color]);
-
-  useEffect(() => {
-    const row = colorRow.current;
-    if (!row) return;
-    const watch = new IntersectionObserver(([entry]) => setRest(entry.isIntersecting), { rootMargin: '0px 0px 120px 0px' });
-    watch.observe(row);
-    return () => watch.disconnect();
-  }, []);
 
   const need = minSize(room);
   const tooSmall = presets.filter((p) => p.w < need.w || p.d < need.d).map((p) => p.label);
@@ -123,16 +113,27 @@ export default function HomePage() {
   const total = products.reduce((sum, p) => sum + p.price, 0);
   const label = planLegend(planKey, chosen).title;
   const drawKey = `${planKey}-${style}-${color}-${chosen.w}x${chosen.d}`;
+  const firstKey = useRef<string | null>(null);
+  const [moved, setMoved] = useState(false);
+
+  useEffect(() => {
+    if (!restored || moved) return;
+    if (firstKey.current === null) firstKey.current = drawKey;
+    else if (firstKey.current !== drawKey) setMoved(true);
+  }, [restored, drawKey, moved]);
 
   return (
     <>
-      <section className="hero" aria-labelledby="judul">
+      <section className="hero" aria-labelledby="judul" data-still={moved ? undefined : 'true'}>
         <div className="hero__copy">
           <h1 id="judul" className="h1">
             Kamar kos kecil, isinya pas.
           </h1>
           <div className="hero__intro">
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
+          <a className="jump" href="#denah">
+            Lihat denah
+          </a>
           </div>
           <figure className="peek" aria-label={`Pratinjau denah ${label}`} data-invalid={valid ? undefined : 'true'}>
             <div key={drawKey} className="peek__plan" dangerouslySetInnerHTML={{ __html: drawing }} />
@@ -146,7 +147,7 @@ export default function HomePage() {
           </figure>
         </div>
 
-        <div className="pick" role="group" aria-label="Pilihan kamar" data-rest={rest ? 'true' : 'false'}>
+        <div className="pick" role="group" aria-label="Pilihan kamar">
           <fieldset className="pick__row">
             <legend className="pick__label">Ruangan</legend>
             <div className="chips">
@@ -209,7 +210,7 @@ export default function HomePage() {
             </div>
           </fieldset>
 
-          <fieldset className="pick__row" ref={colorRow}>
+          <fieldset className="pick__row">
             <legend className="pick__label">Warna aksen</legend>
             <div className="dots">
               {colors.map((c) => (
@@ -247,8 +248,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="split split--home" aria-label="Pratinjau denah dan belanja">
-        <div className="split__plan">
+      <section className="split split--home" aria-label="Pratinjau denah dan belanja" data-still={moved ? undefined : 'true'}>
+        <div className="split__plan" id="denah">
           <PlanSheet key={drawKey} invalid={!valid} drawing={drawing} plan={planKey} size={chosen} style={style} accentName={color} accentHex={accent?.hex} />
         </div>
         <div className="split__list">
@@ -281,8 +282,7 @@ export default function HomePage() {
             )}
           </TotalBar>
           <p className="fine">
-            Harga perkiraan per 10 Desember 2026, {rupiah(total)} untuk semua barang di atas
-            {extraCount ? `, termasuk ${extraCount} tambahan dari Perabot` : ''}.
+            Harga perkiraan per 10 Desember 2026{extraCount ? `, termasuk ${extraCount} tambahan dari Perabot` : ''}.
           </p>
         </div>
       </section>

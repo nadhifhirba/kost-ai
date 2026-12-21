@@ -21,7 +21,7 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Betah', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: { default: 'Isi kamar kosmu · Betah', template: '%s · Betah' },
   description: 'Pilih ukuran, gaya, dan warna. Betah menata perabot di denah berskala dan menghitung belanjaannya dari Tokopedia dan Shopee.',
 };
