@@ -66,12 +66,12 @@ export default function ProdukBoard() {
                     href={marketplaceSearch('Tokopedia', p.query)}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`Cari ${p.name} di Tokopedia`}
+                    aria-label={`Cari ${p.name} di Tokopedia, buka di tab baru`}
                   >
                     <span className="verb">Cari di </span>Tokopedia
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                  <a className="ghost" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Shopee`}>
+                  <a className="ghost" href={marketplaceSearch('Shopee', p.query)} target="_blank" rel="noreferrer" aria-label={`Cari ${p.name} di Shopee, buka di tab baru`}>
                     <span className="verb">Cari di </span>Shopee
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>

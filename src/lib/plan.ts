@@ -519,6 +519,17 @@ export function planSvg(
     `<path d="M${f(hingeX)},${f(hingeY)}L${f(leafX)},${f(leafY)}" stroke="${INK}" stroke-width="4"/>`,
     `<path d="${arc}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 6"/>`,
   );
+  const doorLabel =
+    door.wall === 's'
+      ? { x: hingeX + dw / 2 + 4, y: hingeY - 14 }
+      : door.wall === 'n'
+        ? { x: hingeX + dw / 2 + 4, y: hingeY + 28 }
+        : door.wall === 'w'
+          ? { x: hingeX + dw / 2, y: hingeY + dw * 0.62 }
+          : { x: hingeX - dw / 2, y: hingeY + dw * 0.62 };
+  parts.push(
+    `<text x="${f(doorLabel.x)}" y="${f(doorLabel.y)}" text-anchor="middle" font-size="19" font-weight="500" fill="${INK}">pintu</text>`,
+  );
 
   spec.items.forEach((item, index) => {
     layer();

@@ -97,9 +97,9 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
             {r.note ? <p className="item__note">{r.note}</p> : null}
             <p className="item__meta">
               {r.shop && r.href && r.button === false ? (
-                <a className="item__shop" href={r.href} target="_blank" rel="noreferrer" aria-label={r.linkLabel ?? `Cari ${r.name} di ${r.shop}`}>
+                <a className="item__shop" href={r.href} target="_blank" rel="noreferrer" aria-label={`${r.linkLabel ?? `Cari ${r.name} di ${r.shop}`}, buka di tab baru`}>
                   {r.shop}
-                  <ArrowUpRight size={14} aria-hidden="true" />
+                  <ArrowUpRight size={16} strokeWidth={2.5} aria-hidden="true" />
                 </a>
               ) : r.shop ? (
                 <span>{r.shop}</span>
@@ -117,7 +117,7 @@ export function ItemList({ rows, label }: { rows: Row[]; label: string }) {
               {r.price !== undefined ? <b className="price">{rupiah(r.price)}</b> : null}
               {r.priceText ? <b className="price price--range">{r.priceText}</b> : null}
               {r.href && r.button !== false ? (
-                <a className="ghost" href={r.href} target="_blank" rel="noreferrer" aria-label={r.linkLabel}>
+                <a className="ghost" href={r.href} target="_blank" rel="noreferrer" aria-label={r.linkLabel ? `${r.linkLabel}, buka di tab baru` : undefined}>
                   Cari di {r.shop}
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </a>

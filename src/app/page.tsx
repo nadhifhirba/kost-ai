@@ -227,7 +227,8 @@ export default function HomePage() {
           {valid ? (
             <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m, ${products.length} barang ${rupiah(total)}`}>
               <span className="make__long">
-                Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m
+                Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m,{' '}
+                <span className="mono">{rupiah(total)}</span>
               </span>
               <span className="make__short">
                 Buat denah, <span className="mono">{rupiah(total)}</span>
