@@ -59,7 +59,7 @@ export const PLANS = {
     windows: [{ wall: 'n', at: 1.5, width: 1.2 }],
     items: [
       { short: 'Kasur', label: 'Kasur 120×200', w: 1.2, d: 2, x: 0.15, y: 0.15, tone: 'clay' },
-      { short: 'Lemari', label: 'Lemari 60×180', w: 0.6, d: 1.8, x: 0.15, y: 0.9, anchor: 'ne', tone: 'blue' },
+      { short: 'Lemari', label: 'Lemari 60×180', w: 0.6, d: 1.8, x: 0.15, y: 0.8, anchor: 'ne', tone: 'blue' },
       { short: 'Meja lipat', label: 'Meja lipat 100×45', w: 1, d: 0.45, x: 1.85, y: 0.15, tone: 'accent' },
       { short: 'Nakas', label: 'Nakas 40×40', w: 0.4, d: 0.4, x: 1.4, y: 0.15, tone: 'line' },
     ],
@@ -72,7 +72,7 @@ export const PLANS = {
       { n: 2, text: 'Sisi timur, 90 cm dari kasur. Pintu lemari membuka 30 cm, jadi jalur tersisa 60 cm.' },
       { n: 3, text: 'Di bawah jendela utara, lebar 100 cm. Dilipat saat tidak dipakai.' },
       { n: 4, text: 'Di samping kepala kasur, terjangkau tangan dari bantal.' },
-      {  text: 'Pintu membuka ke dalam dan tidak menyentuh kasur atau nakas.' },
+      {  text: 'Pintu membuka ke dalam dan tidak menyentuh kasur, nakas atau lemari.' },
     ],
   },
   tamu: {
@@ -480,6 +480,21 @@ export function planSvg(
         `<path d="M${f(base)},${f(start)}h${f(wall)}M${f(base)},${f(start + b)}h${f(wall)}" stroke="${INK}" stroke-width="3"/>`,
       );
     }
+  }
+
+  for (const opening of spec.windows) {
+    const mid = (opening.at + opening.width / 2) * scale;
+    const spot =
+      opening.wall === 'n'
+        ? { x: ox + mid, y: oy - wall - 10 }
+        : opening.wall === 's'
+          ? { x: ox + mid, y: oy + planH - 12 }
+          : opening.wall === 'w'
+            ? { x: ox + 34, y: oy + mid + 6 }
+            : { x: ox + planW - 34, y: oy + mid + 6 };
+    parts.push(
+      `<text x="${f(spot.x)}" y="${f(spot.y)}" text-anchor="middle" font-size="19" font-weight="500" fill="${INK}">jendela</text>`,
+    );
   }
 
   const door = spec.door;

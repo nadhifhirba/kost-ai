@@ -122,6 +122,33 @@ export default function HomePage() {
     else if (firstKey.current !== drawKey) setMoved(true);
   }, [restored, drawKey, moved]);
 
+  const makeCta = (slot: string, reasonId: string) => (
+    <div className={slot}>
+      {valid ? (
+        <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m, ${products.length} barang ${rupiah(total)}`}>
+          <span className="make__long">
+            Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m,{' '}
+            <span className="mono">{rupiah(total)}</span>
+          </span>
+          <span className="make__short">
+            Buat denah, <span className="mono">{rupiah(total)}</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
+      ) : (
+        <div className="make-row">
+          <button type="button" className="make" disabled aria-describedby={reasonId}>
+            Buat denah
+            <ArrowRight size={20} aria-hidden="true" />
+          </button>
+          <p id={reasonId} className="pick__reason">
+            Perbaiki {w.error ? 'lebar' : 'panjang'} di atas dulu, denah belum bisa dibuat.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
       <section className="hero" aria-labelledby="judul" data-still={moved ? undefined : 'true'}>
@@ -132,7 +159,9 @@ export default function HomePage() {
           <div className="hero__intro">
           <p className="lead">Pilih ukuran dan gaya, kami tata perabot dan hitung harganya.</p>
           <a className="jump" href="#denah">
-            Lihat denah
+            <span>
+              Lihat denah {chosen.w}×{chosen.d} m, <span className="mono">{rupiah(total)}</span>
+            </span>
           </a>
           </div>
           <figure className="peek" aria-label={`Pratinjau denah ${label}`} data-invalid={valid ? undefined : 'true'}>
@@ -210,6 +239,8 @@ export default function HomePage() {
             </div>
           </fieldset>
 
+          {makeCta('make-slot make-slot--phone', 'make-reason-phone')}
+
           <fieldset className="pick__row">
             <legend className="pick__label">Warna aksen</legend>
             <div className="dots">
@@ -224,28 +255,7 @@ export default function HomePage() {
             </div>
           </fieldset>
 
-          {valid ? (
-            <Link href={href} className="make" aria-label={`Buat denah ${room.toLowerCase()}, ${style} ${chosen.w}×${chosen.d} m, ${products.length} barang ${rupiah(total)}`}>
-              <span className="make__long">
-                Buat denah<span className="make__spec"> {room.toLowerCase()}, {style}</span> {chosen.w}×{chosen.d} m,{' '}
-                <span className="mono">{rupiah(total)}</span>
-              </span>
-              <span className="make__short">
-                Buat denah, <span className="mono">{rupiah(total)}</span>
-              </span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </Link>
-          ) : (
-            <div className="make-row">
-              <button type="button" className="make" disabled aria-describedby="make-reason">
-                Buat denah
-                <ArrowRight size={20} aria-hidden="true" />
-              </button>
-              <p id="make-reason" className="pick__reason">
-                Perbaiki {w.error ? 'lebar' : 'panjang'} di atas dulu, denah belum bisa dibuat.
-              </p>
-            </div>
-          )}
+          {makeCta('make-slot make-slot--wide', 'make-reason')}
         </div>
       </section>
 

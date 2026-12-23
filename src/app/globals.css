@@ -2044,3 +2044,21 @@ body {
     scroll-margin-top: 16px;
   }
 }
+
+.make-slot {
+  display: contents;
+}
+
+.make-slot--phone {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .make-slot--phone {
+    display: contents;
+  }
+
+  .make-slot--wide {
+    display: none;
+  }
+}
