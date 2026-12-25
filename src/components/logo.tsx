@@ -9,8 +9,8 @@ function MarkShapes() {
   return (
     <>
       <rect x="17" y="17" width="30" height="38" fill="#E7BBA6" />
-      <path d="M24 51H13V13h38v38h-7" fill="none" stroke="#33322E" strokeWidth="8" />
-      <path d="M24 55V31" stroke="#33322E" strokeWidth="3.5" />
+      <path d="M24 51H13V13h38v38h-8.68" fill="none" stroke="#33322E" strokeWidth="8" />
+      <path d="M24 55V29.75" stroke="#33322E" strokeWidth="3.5" />
       <path d="M44 51A20 20 0 0 0 24 31" fill="none" stroke="#33322E" strokeWidth="2.5" />
     </>
   );
